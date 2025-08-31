@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { BrowserRouter as Router, Routes, Route, Link, Navigate } from "react-router-dom";
+import { HashRouter as Router, Routes, Route, Link, Navigate } from "react-router-dom";
 import { evaluateExpression, formatNumber } from "./engine";
 import { normalizeMathText, validateMathOnly } from "./safepaste";
 
@@ -203,7 +203,8 @@ function Hero(){ return (
         <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight leading-tight">Calculate anything, fast. <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-cyan-500">Dual Calculator</span>.</h1>
         <p className="mt-4 text-neutral-600 dark:text-neutral-300 text-lg">A clean standard calculator and a powerful scientific one—side by side. Keyboard-friendly, mobile-ready, and privacy-first.</p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link to="/" className="rounded-2xl px-5 py-3 bg-indigo-600 text-white hover:bg-indigo-700 font-semibold shadow">Open Calculator</Link>
+          {/* CHANGE: link directly to /calculator */}
+          <Link to="/calculator" className="rounded-2xl px-5 py-3 bg-indigo-600 text-white hover:bg-indigo-700 font-semibold shadow">Open Calculator</Link>
           <Link to="/features" className="rounded-2xl px-5 py-3 bg-neutral-200 dark:bg-neutral-800 hover:bg-neutral-300 dark:hover:bg-neutral-700 font-semibold">See Features</Link>
         </div>
       </div>
@@ -290,11 +291,14 @@ export default function App(){
     <Router>
       <Layout theme={theme} setTheme={setTheme}>
         <Routes>
+          {/* Home keeps hero + inline calculator */}
           <Route path="/" element={<><Hero /><Calculator theme={theme} /></>} />
+          {/* NEW: dedicated calculator route for the button */}
+          <Route path="/calculator" element={<Calculator theme={theme} />} />
           <Route path="/features" element={<FeaturesPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<Navigate to="/calculator" replace />} />
         </Routes>
       </Layout>
     </Router>
