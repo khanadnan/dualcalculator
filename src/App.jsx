@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
-import { HashRouter as Router, Routes, Route, Link, Navigate } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, Link, Navigate } from "react-router-dom";
 import { evaluateExpression, formatNumber } from "./engine";
 import { normalizeMathText, validateMathOnly } from "./safepaste";
+import PercentageCalculator from "./pages/PercentageCalculator.jsx";
 
 function Logo({ size=40, withText=true }) {
   return (
@@ -295,6 +296,11 @@ export default function App(){
           <Route path="/" element={<><Hero /><Calculator theme={theme} /></>} />
           {/* NEW: dedicated calculator route for the button */}
           <Route path="/calculator" element={<Calculator theme={theme} />} />
+          {/* New SEO percentage calculator page */}
+          <Route
+            path="/percentage-calculator"
+            element={<PercentageCalculator />}
+          />
           <Route path="/features" element={<FeaturesPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
