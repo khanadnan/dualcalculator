@@ -26,6 +26,51 @@ export default function PercentageCalculator() {
         "https://duocalc.com/percentage-calculator"
       );
     }
+      const faqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: [
+      {
+        "@type": "Question",
+        name: "How do I find 20% of a number?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "Multiply the number by 0.20. For example, 20% of 150 is 30.",
+        },
+      },
+      {
+        "@type": "Question",
+        name: "How do I calculate 10% quickly?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "Divide the number by 10. For example, 10% of 250 is 25.",
+        },
+      },
+      {
+        "@type": "Question",
+        name: "What is the formula for calculating a percentage?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "Percentage result = (Percentage divided by 100) multiplied by Number.",
+        },
+      },
+      {
+        "@type": "Question",
+        name: "Can I use this calculator for decimals?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "Yes. You can enter decimal percentages and decimal numbers, such as 12.5% of 80.",
+        },
+      },
+    ],
+  };
+
+const script = document.createElement("script");
+script.type = "application/ld+json";
+script.id = "percentage-faq-schema";
+script.textContent = JSON.stringify(faqSchema);
+
+document.head.appendChild(script);
 
     return () => {
       document.title =
@@ -44,6 +89,13 @@ export default function PercentageCalculator() {
           "https://duocalc.com/"
         );
       }
+          const existingSchema = document.getElementById(
+      "percentage-faq-schema"
+    );
+
+    if (existingSchema) {
+      existingSchema.remove();
+    }
     };
   }, []);
 
