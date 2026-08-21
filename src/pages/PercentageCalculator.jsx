@@ -1,6 +1,52 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function PercentageCalculator() {
+  useEffect(() => {
+    document.title =
+      "Percentage Calculator - Free Online Percentage Calculator | DuoCalc";
+
+    const description =
+      "Calculate percentages quickly with DuoCalc. Find any percentage of a number with this free and easy online percentage calculator.";
+
+    const metaDescription = document.querySelector(
+      'meta[name="description"]'
+    );
+
+    if (metaDescription) {
+      metaDescription.setAttribute("content", description);
+    }
+
+    const canonical = document.querySelector(
+      'link[rel="canonical"]'
+    );
+
+    if (canonical) {
+      canonical.setAttribute(
+        "href",
+        "https://duocalc.com/percentage-calculator"
+      );
+    }
+
+    return () => {
+      document.title =
+        "Free Online Calculator | Standard & Scientific Calculator | DuoCalc";
+
+      if (metaDescription) {
+        metaDescription.setAttribute(
+          "content",
+          "Use DuoCalc's free online calculator for standard and scientific calculations. Fast, mobile-friendly, keyboard-friendly and easy to use."
+        );
+      }
+
+      if (canonical) {
+        canonical.setAttribute(
+          "href",
+          "https://duocalc.com/"
+        );
+      }
+    };
+  }, []);
+  
   const [percentage, setPercentage] = useState("");
   const [number, setNumber] = useState("");
   const [result, setResult] = useState(null);
