@@ -46,7 +46,7 @@ export default function PercentageCalculator() {
       }
     };
   }, []);
-  
+
   const [percentage, setPercentage] = useState("");
   const [number, setNumber] = useState("");
   const [result, setResult] = useState(null);
@@ -103,48 +103,91 @@ export default function PercentageCalculator() {
               />
             </div>
           </div>
+                <button
+                    onClick={calculatePercentage}
+                    className="mt-5 rounded-lg bg-indigo-600 px-6 py-3 font-semibold text-white"
+                >
+                    Calculate
+                </button>
 
-          <button
-            onClick={calculatePercentage}
-            className="mt-5 rounded-lg bg-indigo-600 px-6 py-3 font-semibold text-white"
-          >
-            Calculate
-          </button>
+                {result !== null && (
+                    <div className="mt-6 rounded-lg bg-gray-100 p-4 text-xl font-semibold">
+                    Result: {result}
+                    </div>
+                )}
+                </div>
 
-          {result !== null && (
-            <div className="mt-6 rounded-lg bg-gray-100 p-4 text-xl font-semibold">
-              Result: {result}
-            </div>
-          )}
+                <section className="mt-12">
+                <h2 className="text-2xl font-bold">
+                    How to calculate a percentage
+                </h2>
+
+                <p className="mt-3">
+                    To calculate a percentage of a number, divide the percentage by
+                    100 and multiply it by the number.
+                </p>
+
+                <div className="mt-4 rounded-lg bg-gray-100 p-4">
+                    <strong>Formula:</strong>
+                    <br />
+                    Percentage result = (Percentage ÷ 100) × Number
+                </div>
+
+                <h2 className="mt-8 text-2xl font-bold">Example</h2>
+
+                <p className="mt-3">
+                    To find 20% of 150:
+                </p>
+
+                <p className="mt-2 font-semibold">
+                    (20 ÷ 100) × 150 = 30
+                </p>
+                            <h2 className="mt-10 text-2xl font-bold">
+        Common percentage questions
+        </h2>
+
+        <div className="mt-5 space-y-6">
+        <div>
+            <h3 className="text-lg font-semibold">
+            How do I find 20% of a number?
+            </h3>
+            <p className="mt-2">
+            Multiply the number by 0.20. For example, 20% of 150 is 30.
+            </p>
         </div>
 
-        <section className="mt-12">
-          <h2 className="text-2xl font-bold">
-            How to calculate a percentage
-          </h2>
+        <div>
+            <h3 className="text-lg font-semibold">
+            How do I calculate 10% quickly?
+            </h3>
+            <p className="mt-2">
+            Divide the number by 10. For example, 10% of 250 is 25.
+            </p>
+        </div>
 
-          <p className="mt-3">
-            To calculate a percentage of a number, divide the percentage by
-            100 and multiply it by the number.
-          </p>
+        <div>
+            <h3 className="text-lg font-semibold">
+            What is the formula for calculating a percentage?
+            </h3>
+            <p className="mt-2">
+            To find a percentage of a number, use:
+            Percentage result = (Percentage ÷ 100) × Number.
+            </p>
+        </div>
 
-          <div className="mt-4 rounded-lg bg-gray-100 p-4">
-            <strong>Formula:</strong>
-            <br />
-            Percentage result = (Percentage ÷ 100) × Number
+        <div>
+            <h3 className="text-lg font-semibold">
+            Can I use this calculator for decimals?
+            </h3>
+            <p className="mt-2">
+            Yes. You can enter decimal percentages and decimal numbers, such as
+            12.5% of 80.
+            </p>
           </div>
-
-          <h2 className="mt-8 text-2xl font-bold">Example</h2>
-
-          <p className="mt-3">
-            To find 20% of 150:
-          </p>
-
-          <p className="mt-2 font-semibold">
-            (20 ÷ 100) × 150 = 30
-          </p>
+        </div>
         </section>
       </div>
     </main>
+    
   );
 }

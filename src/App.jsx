@@ -197,45 +197,127 @@ function Calculator({theme}){
   }
 }
 
-function Hero(){ return (
-  <section className="max-w-6xl mx-auto px-4 py-12 md:py-16">
-    <div className="grid md:grid-cols-2 gap-10 items-center">
-      <div>
-        <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight leading-tight">Calculate anything, fast. <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-cyan-500">Dual Calculator</span>.</h1>
-        <p className="mt-4 text-neutral-600 dark:text-neutral-300 text-lg">A clean standard calculator and a powerful scientific one—side by side. Keyboard-friendly, mobile-ready, and privacy-first.</p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          {/* CHANGE: link directly to /calculator */}
-          <Link to="/calculator" className="rounded-2xl px-5 py-3 bg-indigo-600 text-white hover:bg-indigo-700 font-semibold shadow">Open Calculator</Link>
-          <Link to="/features" className="rounded-2xl px-5 py-3 bg-neutral-200 dark:bg-neutral-800 hover:bg-neutral-300 dark:hover:bg-neutral-700 font-semibold">See Features</Link>
-        </div>
-      </div>
-      <div className="rounded-3xl border border-black/5 dark:border-white/10 bg-white/70 dark:bg-neutral-900/70 backdrop-blur shadow-lg p-4">
-        <div className="rounded-2xl bg-neutral-100 dark:bg-neutral-800 h-64 md:h-80 grid place-items-center text-6xl">∑</div>
-      </div>
-    </div>
-  </section>
-); }
+function Hero() {
+  return (
+    <section className="max-w-6xl mx-auto px-4 py-12 md:py-16">
+      <div className="grid md:grid-cols-2 gap-10 items-center">
+        <div>
+          <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight leading-tight">
+            Calculate anything, fast.{" "}
+            <span className="text-indigo-600">Dual Calculator.</span>
+          </h1>
 
-function FeaturesPage(){ const features=[
-  {t:"Two modes",d:"Standard & Scientific, switch instantly."},
-  {t:"Angle units",d:"DEG/RAD for trig functions."},
-  {t:"Safe Paste",d:"Auto-convert × ÷ − π √ ; blocks sentences/emojis."},
-  {t:"History & Memory",d:"Full history + M+/M-/MR/MC."},
-  {t:"Keyboard support",d:"Digits, operators, Enter, Backspace, Esc."},
-  {t:"Dark mode",d:"One click, remembered locally."},
-]; return (
-  <section className="max-w-6xl mx-auto px-4 py-12">
-    <h2 className="text-2xl md:text-4xl font-extrabold tracking-tight">Features</h2>
-    <div className="mt-8 grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-      {features.map((f,i)=>(
-        <div key={i} className="rounded-3xl p-5 bg-white/70 dark:bg-neutral-900/70 border border-black/5 dark:border-white/10 shadow">
-          <div className="text-lg font-semibold">{f.t}</div>
-          <div className="text-sm mt-1 text-neutral-600 dark:text-neutral-400">{f.d}</div>
+          <p className="mt-4 text-neutral-600 dark:text-neutral-300 text-lg">
+            A clean standard calculator and a powerful scientific one—side by
+            side. Keyboard-friendly, mobile-ready, and privacy-first.
+          </p>
+
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link
+              to="/calculator"
+              className="rounded-2xl px-5 py-3 bg-indigo-600 text-white hover:bg-indigo-700 font-semibold"
+            >
+              Open Calculator
+            </Link>
+
+            <Link
+              to="/features"
+              className="rounded-2xl px-5 py-3 bg-neutral-200 dark:bg-neutral-800 hover:bg-neutral-300 dark:hover:bg-neutral-700 font-semibold"
+            >
+              See Features
+            </Link>
+          </div>
+
+          <div className="mt-5">
+            <span className="text-sm text-neutral-500 dark:text-neutral-400">
+              Try our popular tool:{" "}
+            </span>
+
+            <Link
+              to="/percentage-calculator"
+              className="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline"
+            >
+              Percentage Calculator
+            </Link>
+          </div>
         </div>
-      ))}
-    </div>
-  </section>
-); }
+
+        <div className="rounded-3xl border border-black/5 dark:border-white/10 bg-white/70 dark:bg-neutral-900/70 p-4 md:p-6 shadow-lg">
+          <div className="rounded-2xl bg-neutral-100 dark:bg-neutral-800 h-64 md:h-80 grid place-items-center">
+            <span className="text-6xl md:text-7xl">∑</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function FeaturesPage() {
+  const features = [
+    {
+      t: "Two modes",
+      d: "Standard & Scientific, switch instantly.",
+    },
+    {
+      t: "Angle units",
+      d: "DEG/RAD for trig functions.",
+    },
+    {
+      t: "Safe Paste",
+      d: "Auto-convert × ÷ − π √ ; blocks sentences/emojis.",
+    },
+    {
+      t: "History & Memory",
+      d: "Full history + M+/M-/MR/MC.",
+    },
+    {
+      t: "Keyboard support",
+      d: "Digits, operators, Enter, Backspace, Esc.",
+    },
+    {
+      t: "Dark mode",
+      d: "One click, remembered locally.",
+    },
+  ];
+
+  return (
+    <section className="max-w-6xl mx-auto px-4 py-12">
+      <h2 className="text-2xl md:text-4xl font-extrabold tracking-tight">
+        Features
+      </h2>
+
+      <div className="mt-8 grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {features.map((f, i) => (
+          <div
+            key={i}
+            className="rounded-3xl p-5 bg-white/70 dark:bg-neutral-900/70 border border-black/5 dark:border-white/10"
+          >
+            <div className="text-lg font-semibold">{f.t}</div>
+
+            <div className="text-sm mt-1 text-neutral-600 dark:text-neutral-400">
+              {f.d}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-10">
+        <h3 className="text-xl font-bold">
+          Popular calculators
+        </h3>
+
+        <div className="mt-4">
+          <Link
+            to="/percentage-calculator"
+            className="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline"
+          >
+            Percentage Calculator
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 function AboutPage(){ return (
   <section className="max-w-6xl mx-auto px-4 py-12">
