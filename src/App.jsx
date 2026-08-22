@@ -18,14 +18,48 @@ function Logo({ size=40, withText=true }) {
   );
 }
 
-const Key=({label,onClick,wide=false,variant="solid",aria,darkMode=false})=>{
-  const base="select-none rounded-2xl text-lg md:text-xl font-medium px-4 py-3 shadow-sm active:scale-[0.98] transition outline-none focus-visible:ring-2";
-  let color="";
-  if(variant==="accent") color="bg-indigo-600 hover:bg-indigo-700 text-white focus-visible:ring-indigo-400";
-  else if(variant==="warn") color="bg-rose-600 hover:bg-rose-700 text-white focus-visible:ring-rose-400";
-  else if(variant==="ghost") color=darkMode?"bg-neutral-800 hover:bg-neutral-700 text-neutral-100 focus-visible:ring-neutral-400":"bg-neutral-100 hover:bg-neutral-200 text-neutral-900 focus-visible:ring-neutral-400";
-  else color=darkMode?"bg-neutral-700 hover:bg-neutral-600 text-neutral-100 focus-visible:ring-neutral-400":"bg-neutral-200 hover:bg-neutral-300 text-neutral-900 focus-visible:ring-neutral-400";
-  return <button aria-label={aria||label} className={`${base} ${color} ${wide?"col-span-2":""}`} onClick={()=>onClick(label)}>{label}</button>;
+const Key = ({
+  label,
+  onClick,
+  wide = false,
+  variant = "solid",
+  aria,
+  darkMode = false,
+}) => {
+  const base =
+    "select-none rounded-2xl text-lg md:text-xl font-semibold px-4 py-4 shadow-sm active:scale-[0.98] transition-all duration-150 focus:outline-none focus-visible:ring-2";
+
+  let color = "";
+
+  if (variant === "accent") {
+    color =
+      "bg-indigo-600 hover:bg-indigo-700 text-white focus-visible:ring-indigo-400";
+  } else if (variant === "warn") {
+    color =
+      "bg-rose-600 hover:bg-rose-700 text-white focus-visible:ring-rose-400";
+  } else if (variant === "operator") {
+    color = darkMode
+      ? "bg-indigo-950/70 hover:bg-indigo-900 text-indigo-200 focus-visible:ring-indigo-500"
+      : "bg-indigo-100 hover:bg-indigo-200 text-indigo-800 focus-visible:ring-indigo-400";
+  } else if (variant === "ghost") {
+    color = darkMode
+      ? "bg-neutral-800 hover:bg-neutral-700 text-neutral-100 focus-visible:ring-neutral-500"
+      : "bg-neutral-100 hover:bg-neutral-200 text-neutral-800 focus-visible:ring-neutral-400";
+  } else {
+    color = darkMode
+      ? "bg-neutral-700 hover:bg-neutral-600 text-neutral-100 focus-visible:ring-neutral-400"
+      : "bg-neutral-200 hover:bg-neutral-300 text-neutral-900 focus-visible:ring-neutral-400";
+  }
+
+  return (
+    <button
+      aria-label={aria || label}
+      className={`${base} ${color} ${wide ? "col-span-2" : ""}`}
+      onClick={() => onClick(label)}
+    >
+      {label}
+    </button>
+  );
 };
 
 const Panel=({children,title,right,dark})=>(
@@ -82,91 +116,472 @@ function Calculator({theme}){
     e.preventDefault(); setPasteError(""); setExpression(norm); setResult("");
   };
   const onCopy = () => { const text = result || expression || "0"; try { navigator.clipboard.writeText(String(text)); } catch {} };
-
-  const standardRows=[["MC","MR","M+","M-"],["CE","C","%","⌫"],["7","8","9","/"],["4","5","6","*"],["1","2","3","-"],["±","0",".","+"],["(",")","ANS","="]];
-  const sciRows=[["sin","cos","tan","π"],["asin","acos","atan","e"],["ln","log","sqrt","cbrt"],["abs","1/x","x²","xʸ"],["10^x","e^x","n!","%"],["(",")","ANS","="]];
-
+  const standardRows = [
+  ["CE", "C", "%", "⌫"],
+  ["7", "8", "9", "/"],
+  ["4", "5", "6", "*"],
+  ["1", "2", "3", "-"],
+  ["±", "0", ".", "+"],
+  ["(", ")", "ANS", "="],
+];
+  const sciRows = [
+  ["sin","cos","tan","π"],
+  ["asin","acos","atan","e"],
+  ["ln","log","sqrt","cbrt"],
+  ["abs","1/x","x²","xʸ"],
+  ["10^x","e^x","n!","%"],
+  ["(",")","ANS","="],
+];
   return (
-    <main className="max-w-6xl mx-auto px-4 pb-24 grid grid-cols-1 xl:grid-cols-3 gap-6">
-      <div className="xl:col-span-2 flex flex-col gap-6">
-        <Panel title="Display" dark={isDark} right={
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2">
-              <span className={`text-xs ${isDark?"text-neutral-300":"text-neutral-500"}`}>Angle</span>
-              <div className={`rounded-xl p-1 flex ${isDark?"bg-neutral-800":"bg-neutral-200"}`}>
-                <button className={btnToggle(angleMode==="DEG")} onClick={()=>setAngleMode("DEG")}>DEG</button>
-                <button className={btnToggle(angleMode==="RAD")} onClick={()=>setAngleMode("RAD")}>RAD</button>
+  <>
+  <main className="max-w-7xl mx-auto px-4 pb-24 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-6 items-start">
+
+    {/* MAIN CALCULATOR */}
+    <div className="min-w-0 flex flex-col gap-5">
+
+      {/* DISPLAY */}
+      <Panel
+        title="Calculator"
+        dark={isDark}
+        right={
+          <div className="flex flex-wrap items-center justify-end gap-2">
+
+            {/* DEG / RAD */}
+            <div className="flex items-center gap-1">
+              <span
+                className={`hidden sm:inline text-xs ${
+                  isDark ? "text-neutral-400" : "text-neutral-500"
+                }`}
+              >
+                Angle
+              </span>
+
+              <div
+                className={`rounded-xl p-1 flex ${
+                  isDark ? "bg-neutral-800" : "bg-neutral-200"
+                }`}
+              >
+                <button
+                  className={btnToggle(angleMode === "DEG")}
+                  onClick={() => setAngleMode("DEG")}
+                >
+                  DEG
+                </button>
+
+                <button
+                  className={btnToggle(angleMode === "RAD")}
+                  onClick={() => setAngleMode("RAD")}
+                >
+                  RAD
+                </button>
               </div>
             </div>
-            <div className={`rounded-xl p-1 flex ${isDark?"bg-neutral-800":"bg-neutral-200"}`}>
-              <button className={btnToggle(mode==="standard")} onClick={()=>setMode("standard")}>Standard</button>
-              <button className={btnToggle(mode==="scientific")} onClick={()=>setMode("scientific")}>Scientific</button>
+
+            {/* STANDARD / SCIENTIFIC */}
+            <div
+              className={`rounded-xl p-1 flex ${
+                isDark ? "bg-neutral-800" : "bg-neutral-200"
+              }`}
+            >
+              <button
+                className={btnToggle(mode === "standard")}
+                onClick={() => setMode("standard")}
+              >
+                Standard
+              </button>
+
+              <button
+                className={btnToggle(mode === "scientific")}
+                onClick={() => setMode("scientific")}
+              >
+                Scientific
+              </button>
             </div>
-            <button onClick={onCopy} className={`text-xs px-3 py-1 rounded-lg ${isDark?"bg-neutral-800 hover:bg-neutral-700":"bg-neutral-200 hover:bg-neutral-300"}`} title="Copy result/expression">Copy</button>
+
+            <button
+              onClick={onCopy}
+              className={`text-xs px-3 py-2 rounded-xl transition ${
+                isDark
+                  ? "bg-neutral-800 hover:bg-neutral-700"
+                  : "bg-neutral-200 hover:bg-neutral-300"
+              }`}
+              title="Copy result"
+            >
+              Copy
+            </button>
           </div>
-        }>
-          <div
-            onPaste={onPaste}
-            tabIndex={0}
-            role="textbox"
-            aria-label="Calculator input; paste math here"
-            className={`rounded-2xl p-4 md:p-6 grid gap-2 outline-none ${isDark?"bg-neutral-800":"bg-neutral-100"} focus:ring-2 ${isDark?"focus:ring-neutral-600":"focus:ring-indigo-300"}`}
-          >
-            <div className={`text-xs md:text-sm break-all min-h-[1.5rem] ${isDark?"text-neutral-400":"text-neutral-500"}`}>{expression || (result ? String(result) : "0")}</div>
-            <div className="text-2xl md:text-4xl font-bold break-all min-h-[2.5rem]">{result || ""}</div>
-            <div className={`text-[11px] ${isDark?"text-neutral-400":"text-neutral-500"}`}>
-              Tip: Paste math (Ctrl+V). Symbols like × ÷ − π √ are auto-converted.
+        }
+      >
+
+        {/* CALCULATOR SCREEN */}
+        <div
+          ref={pasteTargetRef}
+          onPaste={onPaste}
+          tabIndex={0}
+          role="textbox"
+          aria-label="Calculator input"
+          className={`rounded-2xl px-5 py-5 md:px-7 md:py-6 min-h-[150px] flex flex-col justify-between outline-none transition ${
+            isDark
+              ? "bg-neutral-950 border border-white/10"
+              : "bg-neutral-100 border border-black/5"
+          } focus:ring-2 ${
+            isDark ? "focus:ring-indigo-500" : "focus:ring-indigo-300"
+          }`}
+        >
+          <div>
+            <div
+              className={`text-sm break-all min-h-[24px] ${
+                isDark ? "text-neutral-400" : "text-neutral-500"
+              }`}
+            >
+              {expression || "0"}
             </div>
-            {pasteError && (<div className="text-xs text-rose-500">{pasteError}</div>)}
+
+            <div className="mt-3 text-right text-3xl md:text-5xl font-bold tracking-tight break-all min-h-[55px]">
+              {result || ""}
+            </div>
           </div>
-        </Panel>
 
-        <Panel title={mode==="standard"?"Standard":"Scientific"} dark={isDark}>
-          {mode==="standard"?(
-            <div className="grid grid-cols-4 gap-2 md:gap-3">
-              {standardRows.flat().map((label,idx)=>(
-                <Key key={idx+label} label={label} onClick={onPress} variant={label==="="? "accent" : label==="C" ? "warn" : "solid"} wide={label==="0"} darkMode={isDark}/>
-              ))}
-            </div>
-          ):(
-            <div className="grid grid-cols-4 gap-2 md:gap-3">
-              {sciRows.flat().map((label,idx)=>(
-                <Key key={idx+label} label={label} onClick={onPress} variant={label==="="? "accent" : ["C","CE"].includes(label) ? "warn" : "solid"} wide={label==="0"} darkMode={isDark}/>
-              ))}
-            </div>
-          )}
-          <p className={`mt-3 text-xs ${isDark?"text-neutral-400":"text-neutral-500"}`}>Keyboard: digits, + - * / ^ ( ), Enter, Backspace, Esc. Paste math directly into the display.</p>
-        </Panel>
-      </div>
+          <div className="mt-4">
+            <p
+              className={`text-xs ${
+                isDark ? "text-neutral-500" : "text-neutral-500"
+              }`}
+            >
+              Type with your keyboard or paste a maths expression.
+            </p>
 
-      <div className="space-y-6">
-        <Panel title="History" dark={isDark} right={<button onClick={()=>setHistory([])} className={`text-xs px-3 py-1 rounded-xl ${isDark?"bg-neutral-800 hover:bg-neutral-700":"bg-neutral-200 hover:bg-neutral-300"}`}>Clear</button>}>
-          {history.length===0?(
-            <p className={`text-sm ${isDark?"text-neutral-400":"text-neutral-500"}`}>No calculations yet.</p>
-          ):(
-            <ul className="max-h-[420px] overflow-auto pr-1 space-y-2">
-              {history.map((h,i)=>(
-                <li key={i} className="group flex items-center justify-between gap-3">
-                  <button onClick={()=>setExpression(h.value)} className="text-left flex-1 hover:underline">
-                    <div className={`text-xs break-all ${isDark?"text-neutral-400":"text-neutral-500"}`}>{h.expr}</div>
-                    <div className="text-sm font-semibold break-all">{h.value}</div>
-                  </button>
-                  <button onClick={()=>setHistory(arr=>arr.filter((_,j)=>j!==i))} className={`opacity-80 hover:opacity-100 text-xs px-2 py-1 rounded-lg ${isDark?"bg-neutral-800":"bg-neutral-200"}`}>✕</button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Panel>
+            {pasteError && (
+              <p className="mt-2 text-xs font-medium text-rose-500">
+                {pasteError}
+              </p>
+            )}
+          </div>
+        </div>
+      </Panel>
 
-        <Panel title="Quick Help" dark={isDark}>
-          <ul className={`text-sm list-disc pl-5 space-y-1 ${isDark?"text-neutral-300":"text-neutral-700"}`}>
-            <li>Use <span className="font-semibold">ANS</span> for last result; toggle <span className="font-semibold">DEG/RAD</span> for trig.</li>
-            <li>Paste <code>√9 × 3 – 2</code> to see auto-conversion.</li>
+      {/* KEYPAD */}
+      <Panel
+        title={
+          mode === "standard"
+            ? "Standard Calculator"
+            : "Scientific Calculator"
+        }
+        dark={isDark}
+      >
+        {mode === "standard" ? (
+          <div className="grid grid-cols-4 gap-2 md:gap-3">
+            {standardRows.flat().map((label, idx) => (
+              <Key
+                key={idx + label}
+                label={label}
+                onClick={onPress}
+                variant={
+                label === "="
+                    ? "accent"
+                    : label === "C"
+                    ? "warn"
+                    : ["/", "*", "-", "+", "%"].includes(label)
+                    ? "operator"
+                    : "solid"
+                }
+                wide={label === "0"}
+                darkMode={isDark}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-4 gap-2 md:gap-3">
+           {sciRows.flat().map((label, idx) => {
+            const displayLabels = {
+              sqrt: "√",
+              cbrt: "∛",
+              "10^x": "10ˣ",
+              "e^x": "eˣ",
+              "x²": "x²",
+              "xʸ": "xʸ",
+              "1/x": "1/x",
+            };
+
+            return (
+              <Key
+                key={idx + label}
+                label={displayLabels[label] || label}
+                onClick={() => onPress(label)}
+                variant={
+                  label === "="
+                    ? "accent"
+                    : ["%", "π", "e"].includes(label)
+                    ? "operator"
+                    : "solid"
+                }
+                darkMode={isDark}
+              />
+            );
+          })}
+          </div>
+        )}
+
+        <div
+          className={`mt-4 rounded-xl px-4 py-3 text-xs ${
+            isDark
+              ? "bg-neutral-800/60 text-neutral-400"
+              : "bg-neutral-100 text-neutral-500"
+          }`}
+        >
+          <strong>Keyboard:</strong> numbers, + − × ÷ ^ ( ), Enter,
+          Backspace and Esc.
+        </div>
+      </Panel>
+    </div>
+
+    {/* RIGHT SIDEBAR */}
+    <aside className="space-y-5 lg:sticky lg:top-6">
+
+      {/* HISTORY */}
+      <Panel
+        title="History"
+        dark={isDark}
+        right={
+          history.length > 0 ? (
+            <button
+              onClick={() => setHistory([])}
+              className={`text-xs px-3 py-1.5 rounded-xl ${
+                isDark
+                  ? "bg-neutral-800 hover:bg-neutral-700"
+                  : "bg-neutral-200 hover:bg-neutral-300"
+              }`}
+            >
+              Clear
+            </button>
+          ) : null
+        }
+      >
+        {history.length === 0 ? (
+          <div className="py-5 text-center">
+            <div className="text-2xl mb-2">↻</div>
+
+            <p
+              className={`text-sm ${
+                isDark ? "text-neutral-400" : "text-neutral-500"
+              }`}
+            >
+              Your calculations will appear here.
+            </p>
+          </div>
+        ) : (
+          <ul className="max-h-[400px] overflow-auto pr-1 space-y-2">
+            {history.map((h, i) => (
+              <li
+                key={i}
+                className={`rounded-xl p-3 flex items-center justify-between gap-3 ${
+                  isDark
+                    ? "bg-neutral-800/70"
+                    : "bg-neutral-100"
+                }`}
+              >
+                <button
+                  onClick={() => setExpression(h.value)}
+                  className="text-left flex-1 min-w-0"
+                >
+                  <div
+                    className={`text-xs truncate ${
+                      isDark
+                        ? "text-neutral-400"
+                        : "text-neutral-500"
+                    }`}
+                  >
+                    {h.expr}
+                  </div>
+
+                  <div className="mt-1 text-sm font-bold break-all">
+                    = {h.value}
+                  </div>
+                </button>
+
+                <button
+                  onClick={() =>
+                    setHistory((arr) =>
+                      arr.filter((_, j) => j !== i)
+                    )
+                  }
+                  aria-label="Remove calculation from history"
+                  className={`text-xs w-7 h-7 rounded-lg ${
+                    isDark
+                      ? "bg-neutral-700 hover:bg-neutral-600"
+                      : "bg-neutral-200 hover:bg-neutral-300"
+                  }`}
+                >
+                  ×
+                </button>
+              </li>
+            ))}
           </ul>
-        </Panel>
+        )}
+      </Panel>
+
+      {/* QUICK HELP */}
+      <Panel title="Quick Help" dark={isDark}>
+        <div
+          className={`space-y-4 text-sm ${
+            isDark ? "text-neutral-300" : "text-neutral-700"
+          }`}
+        >
+          <div>
+            <div className="font-semibold">ANS</div>
+            <p className="text-xs mt-1 opacity-75">
+              Reuse your previous result in another calculation.
+            </p>
+          </div>
+
+          <div>
+            <div className="font-semibold">DEG / RAD</div>
+            <p className="text-xs mt-1 opacity-75">
+              Choose the angle unit used for trigonometry.
+            </p>
+          </div>
+
+          <div>
+            <div className="font-semibold">Paste maths</div>
+            <p className="text-xs mt-1 opacity-75">
+              Try pasting: √9 × 3 − 2
+            </p>
+          </div>
+        </div>
+      </Panel>
+
+      {/* MEMORY */}
+      <Panel title="Memory" dark={isDark}>
+        <div className="grid grid-cols-4 gap-2">
+          <button
+            onClick={memClear}
+            className={`rounded-xl py-2 text-sm font-semibold ${
+              isDark
+                ? "bg-neutral-800 hover:bg-neutral-700"
+                : "bg-neutral-200 hover:bg-neutral-300"
+            }`}
+          >
+            MC
+          </button>
+
+          <button
+            onClick={memRead}
+            className={`rounded-xl py-2 text-sm font-semibold ${
+              isDark
+                ? "bg-neutral-800 hover:bg-neutral-700"
+                : "bg-neutral-200 hover:bg-neutral-300"
+            }`}
+          >
+            MR
+          </button>
+
+          <button
+            onClick={memPlus}
+            className={`rounded-xl py-2 text-sm font-semibold ${
+              isDark
+                ? "bg-neutral-800 hover:bg-neutral-700"
+                : "bg-neutral-200 hover:bg-neutral-300"
+            }`}
+          >
+            M+
+          </button>
+
+          <button
+            onClick={memMinus}
+            className={`rounded-xl py-2 text-sm font-semibold ${
+              isDark
+                ? "bg-neutral-800 hover:bg-neutral-700"
+                : "bg-neutral-200 hover:bg-neutral-300"
+            }`}
+          >
+            M−
+          </button>
+        </div>
+
+        <p
+          className={`mt-3 text-xs ${
+            isDark ? "text-neutral-400" : "text-neutral-500"
+          }`}
+        >
+          {memory == null
+            ? "No value stored in memory."
+            : `Stored value: ${formatNumber(memory)}`}
+        </p>
+      </Panel>
+    </aside>
+  </main>
+   <section className="max-w-6xl mx-auto px-4 pb-24">
+  <div className="max-w-4xl">
+    <h2 className="text-3xl md:text-4xl font-bold tracking-tight">
+      Free Online Standard and Scientific Calculator
+    </h2>
+
+    <p className="mt-4 text-lg text-neutral-600 dark:text-neutral-300 leading-relaxed">
+      DuoCalc is a free online calculator for everyday maths and more advanced
+      scientific calculations. Switch instantly between a standard calculator
+      and a scientific calculator without installing anything.
+    </p>
+
+    <div className="mt-10 grid md:grid-cols-2 gap-6">
+      <div className="rounded-3xl border border-black/5 dark:border-white/10 bg-white/60 dark:bg-neutral-900/60 p-6">
+        <h3 className="text-xl font-bold">
+          Standard Calculator
+        </h3>
+
+        <p className="mt-3 text-neutral-600 dark:text-neutral-300 leading-relaxed">
+          Use the standard calculator for addition, subtraction,
+          multiplication, division, percentages, decimals and everyday
+          calculations.
+        </p>
       </div>
-    </main>
-  );
+
+      <div className="rounded-3xl border border-black/5 dark:border-white/10 bg-white/60 dark:bg-neutral-900/60 p-6">
+        <h3 className="text-xl font-bold">
+          Scientific Calculator
+        </h3>
+
+        <p className="mt-3 text-neutral-600 dark:text-neutral-300 leading-relaxed">
+          Use scientific mode for trigonometric functions, logarithms,
+          square roots, cube roots, powers, factorials, π, e and DEG or RAD
+          angle modes.
+        </p>
+      </div>
+    </div>
+
+    <h2 className="mt-12 text-2xl font-bold">
+      Why use DuoCalc?
+    </h2>
+
+    <ul className="mt-5 space-y-3 text-neutral-600 dark:text-neutral-300">
+      <li>Fast and free to use in your browser.</li>
+      <li>Switch between standard and scientific modes.</li>
+      <li>Works with keyboard input.</li>
+      <li>Keeps a calculation history.</li>
+      <li>Works on desktop, tablet and mobile.</li>
+    </ul>
+
+    <div className="mt-12 rounded-3xl bg-indigo-50 dark:bg-indigo-950/30 p-6">
+      <h2 className="text-xl font-bold">
+        Need a percentage calculation?
+      </h2>
+
+      <p className="mt-2 text-neutral-600 dark:text-neutral-300">
+        Use our dedicated percentage calculator for quick percentage
+        calculations and examples.
+      </p>
+
+      <Link
+        to="/percentage-calculator"
+        className="inline-block mt-4 font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+      >
+        Open Percentage Calculator →
+      </Link>
+    </div>
+  </div>
+</section>
+
+  </>
+);
 
   function onPress(label){
     switch(label){
@@ -251,7 +666,6 @@ function Hero() {
     </section>
   );
 }
-
 function FeaturesPage() {
   const features = [
     {
