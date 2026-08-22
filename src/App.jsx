@@ -4,6 +4,57 @@ import { evaluateExpression, formatNumber } from "./engine";
 import { normalizeMathText, validateMathOnly } from "./safepaste";
 import PercentageCalculator from "./pages/PercentageCalculator.jsx";
 
+const calculators = [
+  {
+    name: "Standard & Scientific Calculator",
+    description: "Everyday and advanced calculations in one powerful calculator.",
+    path: "/calculator",
+    icon: "∑",
+    category: "General",
+  },
+  {
+    name: "Percentage Calculator",
+    description: "Quickly find a percentage of any number.",
+    path: "/percentage-calculator",
+    icon: "%",
+    category: "Percentage",
+  },
+];
+
+function CalculatorCard({ calculator }) {
+  return (
+    <Link
+      to={calculator.path}
+      className="group h-full min-h-[390px] flex flex-col rounded-3xl border border-black/5 dark:border-white/10 bg-white/75 dark:bg-neutral-900/75 p-6 shadow-sm hover:shadow-md hover:-translate-y-1 transition"
+    >
+      {/* ICON */}
+      <div className="w-14 h-14 rounded-2xl bg-indigo-100 dark:bg-indigo-950/50 grid place-items-center text-3xl font-bold text-indigo-600 dark:text-indigo-400">
+        {calculator.icon}
+      </div>
+
+      {/* CATEGORY */}
+      <p className="mt-5 text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+        {calculator.category}
+      </p>
+
+      {/* TITLE */}
+      <h3 className="mt-2 text-xl font-bold leading-snug min-h-[56px]">
+        {calculator.name}
+      </h3>
+
+      {/* DESCRIPTION */}
+      <p className="mt-3 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+        {calculator.description}
+      </p>
+
+      {/* BUTTON ALWAYS STAYS AT BOTTOM */}
+      <div className="mt-auto pt-6 font-semibold text-indigo-600 dark:text-indigo-400 group-hover:translate-x-1 transition-transform">
+        Open Calculator →
+      </div>
+    </Link>
+  );
+}
+
 function Logo({ size=40, withText=true }) {
   return (
     <div className="flex items-center gap-3 select-none">
@@ -579,8 +630,7 @@ function Calculator({theme}){
     </div>
   </div>
 </section>
-
-  </>
+</>
 );
 
   function onPress(label){
@@ -614,138 +664,560 @@ function Calculator({theme}){
 
 function Hero() {
   return (
-    <section className="max-w-6xl mx-auto px-4 py-12 md:py-16">
-      <div className="grid md:grid-cols-2 gap-10 items-center">
-        <div>
-          <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight leading-tight">
-            Calculate anything, fast.{" "}
-            <span className="text-indigo-600">Dual Calculator.</span>
-          </h1>
+    <section className="max-w-7xl mx-auto px-4 py-12 md:py-16">
+      <div className="grid lg:grid-cols-[1.05fr_0.95fr] gap-10 items-center">
 
-          <p className="mt-4 text-neutral-600 dark:text-neutral-300 text-lg">
-            A clean standard calculator and a powerful scientific one—side by
-            side. Keyboard-friendly, mobile-ready, and privacy-first.
+        {/* LEFT SIDE */}
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+            Free Online Calculators
           </p>
 
-          <div className="mt-6 flex flex-wrap gap-3">
+          <h1 className="mt-3 text-4xl md:text-6xl font-extrabold tracking-tight leading-tight">
+            Calculate quickly with{" "}
+            <span className="text-indigo-600">
+              DuoCalc.
+            </span>
+          </h1>
+
+          <p className="mt-5 max-w-2xl text-lg md:text-xl leading-relaxed text-neutral-600 dark:text-neutral-300">
+            Fast, simple calculators for everyday maths, scientific
+            calculations, percentages and more.
+          </p>
+
+          <div className="mt-8 flex flex-wrap gap-3">
             <Link
               to="/calculator"
-              className="rounded-2xl px-5 py-3 bg-indigo-600 text-white hover:bg-indigo-700 font-semibold"
+              className="rounded-2xl px-6 py-3 bg-indigo-600 text-white font-semibold hover:bg-indigo-700 shadow-sm"
             >
-              Open Calculator
+              Open Main Calculator
             </Link>
 
             <Link
               to="/features"
-              className="rounded-2xl px-5 py-3 bg-neutral-200 dark:bg-neutral-800 hover:bg-neutral-300 dark:hover:bg-neutral-700 font-semibold"
+              className="rounded-2xl px-6 py-3 bg-white dark:bg-neutral-800 border border-black/5 dark:border-white/10 font-semibold hover:bg-neutral-50 dark:hover:bg-neutral-700 shadow-sm"
             >
-              See Features
+              Explore Features
             </Link>
           </div>
 
-          <div className="mt-5">
-            <span className="text-sm text-neutral-500 dark:text-neutral-400">
-              Try our popular tool:{" "}
-            </span>
+          <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-neutral-500 dark:text-neutral-400">
+            <span>✓ Free to use</span>
+            <span>✓ No account needed</span>
+            <span>✓ Mobile friendly</span>
+            <span>✓ Keyboard support</span>
+          </div>
+        </div>
+
+        {/* CALCULATOR CARDS */}
+        <div className="grid sm:grid-cols-2 gap-5">
+          {calculators.slice(0, 4).map((calculator) => (
+            <CalculatorCard
+              key={calculator.path}
+              calculator={calculator}
+            />
+          ))}
+        </div>
+
+      </div>
+    </section>
+  );
+}
+
+function FeaturesPage() {
+  const features = [
+    {
+      icon: "⚡",
+      title: "Fast calculations",
+      description:
+        "Enter calculations instantly using the on-screen keypad or your keyboard.",
+    },
+    {
+      icon: "🧮",
+      title: "Two calculator modes",
+      description:
+        "Switch between a simple standard calculator and a powerful scientific calculator.",
+    },
+    {
+      icon: "📐",
+      title: "DEG & RAD",
+      description:
+        "Choose degrees or radians when working with trigonometric functions.",
+    },
+    {
+      icon: "⌨️",
+      title: "Keyboard support",
+      description:
+        "Use numbers, operators, Enter, Backspace and brackets directly from your keyboard.",
+    },
+    {
+      icon: "📋",
+      title: "Safe maths paste",
+      description:
+        "Paste mathematical expressions and DuoCalc automatically handles common maths symbols.",
+    },
+    {
+      icon: "↻",
+      title: "Calculation history",
+      description:
+        "See previous calculations and quickly reuse earlier results.",
+    },
+    {
+      icon: "💾",
+      title: "Calculator memory",
+      description:
+        "Use MC, MR, M+ and M− for calculations that require temporary stored values.",
+    },
+    {
+      icon: "🌙",
+      title: "Dark mode",
+      description:
+        "Switch between light and dark themes for comfortable use at any time.",
+    },
+    {
+      icon: "📱",
+      title: "Responsive design",
+      description:
+        "Use DuoCalc on desktop, tablet or mobile without installing an app.",
+    },
+  ];
+
+  return (
+    <main className="max-w-6xl mx-auto px-4 py-12 md:py-16">
+
+      {/* INTRO */}
+      <div className="max-w-4xl">
+        <p className="text-sm font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+          DuoCalc Features
+        </p>
+
+        <h1 className="mt-3 text-4xl md:text-5xl font-extrabold tracking-tight">
+          Everything you need to calculate quickly.
+        </h1>
+
+        <p className="mt-6 text-lg leading-relaxed text-neutral-600 dark:text-neutral-300">
+          DuoCalc combines everyday calculations, scientific maths and
+          dedicated calculator tools in one fast, simple and mobile-friendly
+          website.
+        </p>
+      </div>
+
+      {/* MAIN CALCULATOR */}
+      <section className="mt-12 rounded-3xl border border-black/5 dark:border-white/10 bg-white/70 dark:bg-neutral-900/70 p-7 md:p-9 shadow-sm">
+        <div className="grid md:grid-cols-[1.4fr_1fr] gap-8 items-center">
+          <div>
+            <div className="inline-flex rounded-xl bg-indigo-100 dark:bg-indigo-950/50 px-3 py-1 text-sm font-semibold text-indigo-700 dark:text-indigo-300">
+              Main Calculator
+            </div>
+
+            <h2 className="mt-4 text-3xl font-bold">
+              Standard & Scientific Calculator
+            </h2>
+
+            <p className="mt-4 leading-relaxed text-neutral-600 dark:text-neutral-300">
+              Use Standard mode for everyday arithmetic including addition,
+              subtraction, multiplication, division, percentages and decimals.
+              Switch to Scientific mode when you need trigonometry, logarithms,
+              roots, powers, factorials, π, e and more.
+            </p>
+
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link
+                to="/calculator"
+                className="rounded-2xl px-5 py-3 bg-indigo-600 text-white font-semibold hover:bg-indigo-700"
+              >
+                Open Calculator
+              </Link>
+
+              <a
+                href="#all-features"
+                className="rounded-2xl px-5 py-3 bg-neutral-200 dark:bg-neutral-800 font-semibold hover:bg-neutral-300 dark:hover:bg-neutral-700"
+              >
+                View Features
+              </a>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="rounded-2xl bg-neutral-100 dark:bg-neutral-800 p-5">
+              <div className="text-2xl">＋</div>
+              <div className="mt-3 font-bold">Standard</div>
+              <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
+                Everyday calculations
+              </p>
+            </div>
+
+            <div className="rounded-2xl bg-neutral-100 dark:bg-neutral-800 p-5">
+              <div className="text-2xl">∑</div>
+              <div className="mt-3 font-bold">Scientific</div>
+              <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
+                Advanced maths tools
+              </p>
+            </div>
+
+            <div className="rounded-2xl bg-neutral-100 dark:bg-neutral-800 p-5">
+              <div className="text-2xl">↻</div>
+              <div className="mt-3 font-bold">History</div>
+              <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
+                Revisit your results
+              </p>
+            </div>
+
+            <div className="rounded-2xl bg-neutral-100 dark:bg-neutral-800 p-5">
+              <div className="text-2xl">⌨️</div>
+              <div className="mt-3 font-bold">Keyboard</div>
+              <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
+                Type calculations quickly
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* PERCENTAGE CALCULATOR */}
+      <section className="mt-6 rounded-3xl bg-indigo-50 dark:bg-indigo-950/30 p-7 md:p-9">
+        <div className="grid md:grid-cols-[1.4fr_1fr] gap-8 items-center">
+          <div>
+            <div className="inline-flex rounded-xl bg-white dark:bg-neutral-900 px-3 py-1 text-sm font-semibold text-indigo-700 dark:text-indigo-300">
+              Dedicated Tool
+            </div>
+
+            <h2 className="mt-4 text-3xl font-bold">
+              Percentage Calculator
+            </h2>
+
+            <p className="mt-4 leading-relaxed text-neutral-600 dark:text-neutral-300">
+              Quickly calculate a percentage of any number using a simpler,
+              dedicated tool. The page also explains percentage formulas,
+              examples and common percentage questions.
+            </p>
 
             <Link
               to="/percentage-calculator"
-              className="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline"
+              className="inline-block mt-6 rounded-2xl px-5 py-3 bg-indigo-600 text-white font-semibold hover:bg-indigo-700"
+            >
+              Open Percentage Calculator
+            </Link>
+          </div>
+
+          <div className="rounded-3xl bg-white/80 dark:bg-neutral-900/80 border border-black/5 dark:border-white/10 p-7 text-center">
+            <div className="text-5xl font-bold text-indigo-600 dark:text-indigo-400">
+              %
+            </div>
+
+            <p className="mt-4 font-bold text-lg">
+              Quick percentage calculations
+            </p>
+
+            <p className="mt-2 text-sm leading-relaxed text-neutral-500 dark:text-neutral-400">
+              For example, instantly find 20% of 150, 12.5% of 80 and much
+              more.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* ALL FEATURES */}
+      <section id="all-features" className="mt-16">
+        <div className="max-w-3xl">
+          <p className="text-sm font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+            Built for everyday use
+          </p>
+
+          <h2 className="mt-3 text-3xl font-bold">
+            Powerful features without the complexity
+          </h2>
+
+          <p className="mt-3 text-neutral-600 dark:text-neutral-300">
+            DuoCalc keeps useful calculator features easy to access without
+            filling the interface with unnecessary controls.
+          </p>
+        </div>
+
+        <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {features.map((feature) => (
+            <div
+              key={feature.title}
+              className="rounded-3xl border border-black/5 dark:border-white/10 bg-white/70 dark:bg-neutral-900/70 p-6 shadow-sm"
+            >
+              <div className="text-2xl">
+                {feature.icon}
+              </div>
+
+              <h3 className="mt-4 text-lg font-bold">
+                {feature.title}
+              </h3>
+
+              <p className="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+                {feature.description}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* FINAL CTA */}
+      <section className="mt-16 rounded-3xl bg-neutral-900 dark:bg-neutral-100 px-7 py-9 md:px-10 text-white dark:text-neutral-900">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+          <div>
+            <h2 className="text-2xl md:text-3xl font-bold">
+              Ready to calculate?
+            </h2>
+
+            <p className="mt-2 text-neutral-300 dark:text-neutral-600">
+              Choose the calculator that best fits what you need.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-3">
+            <Link
+              to="/calculator"
+              className="rounded-2xl px-5 py-3 bg-indigo-600 text-white font-semibold hover:bg-indigo-700"
+            >
+              Main Calculator
+            </Link>
+
+            <Link
+              to="/percentage-calculator"
+              className="rounded-2xl px-5 py-3 bg-white text-neutral-900 dark:bg-neutral-800 dark:text-white font-semibold"
             >
               Percentage Calculator
             </Link>
           </div>
         </div>
+      </section>
 
-        <div className="rounded-3xl border border-black/5 dark:border-white/10 bg-white/70 dark:bg-neutral-900/70 p-4 md:p-6 shadow-lg">
-          <div className="rounded-2xl bg-neutral-100 dark:bg-neutral-800 h-64 md:h-80 grid place-items-center">
-            <span className="text-6xl md:text-7xl">∑</span>
+    </main>
+  );
+}
+
+function AboutPage() {
+  return (
+    <main className="max-w-6xl mx-auto px-4 py-12 md:py-16">
+      <div className="max-w-4xl">
+        <p className="text-sm font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+          About DuoCalc
+        </p>
+
+        <h1 className="mt-3 text-4xl md:text-5xl font-extrabold tracking-tight">
+          Simple calculations.
+          <br />
+          Powerful tools.
+        </h1>
+
+        <p className="mt-6 text-lg leading-relaxed text-neutral-600 dark:text-neutral-300">
+          DuoCalc is a free online calculator built to make everyday maths and
+          scientific calculations quick and simple. Everything runs directly
+          in your browser, so there is nothing to install.
+        </p>
+
+        <div className="mt-12 grid md:grid-cols-3 gap-5">
+          <div className="rounded-3xl border border-black/5 dark:border-white/10 bg-white/70 dark:bg-neutral-900/70 p-6 shadow-sm">
+            <div className="text-2xl mb-3">⚡</div>
+
+            <h2 className="text-lg font-bold">
+              Fast
+            </h2>
+
+            <p className="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+              Open DuoCalc and start calculating immediately without signing
+              up or downloading software.
+            </p>
+          </div>
+
+          <div className="rounded-3xl border border-black/5 dark:border-white/10 bg-white/70 dark:bg-neutral-900/70 p-6 shadow-sm">
+            <div className="text-2xl mb-3">🔒</div>
+
+            <h2 className="text-lg font-bold">
+              Privacy focused
+            </h2>
+
+            <p className="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+              Calculations are performed in your browser. DuoCalc is designed
+              to keep the experience simple and privacy conscious.
+            </p>
+          </div>
+
+          <div className="rounded-3xl border border-black/5 dark:border-white/10 bg-white/70 dark:bg-neutral-900/70 p-6 shadow-sm">
+            <div className="text-2xl mb-3">📱</div>
+
+            <h2 className="text-lg font-bold">
+              Made for any device
+            </h2>
+
+            <p className="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+              Use DuoCalc on desktop, tablet or mobile with a responsive
+              interface that works across screen sizes.
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-12 rounded-3xl bg-indigo-50 dark:bg-indigo-950/30 p-7 md:p-8">
+          <h2 className="text-2xl font-bold">
+            More than a basic calculator
+          </h2>
+
+          <p className="mt-3 leading-relaxed text-neutral-600 dark:text-neutral-300">
+            DuoCalc combines a standard calculator with scientific functions,
+            calculation history, memory controls, keyboard input, DEG and RAD
+            angle modes, and dedicated tools such as the Percentage Calculator.
+          </p>
+
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link
+              to="/calculator"
+              className="rounded-2xl px-5 py-3 bg-indigo-600 text-white font-semibold hover:bg-indigo-700"
+            >
+              Open Calculator
+            </Link>
+
+            <Link
+              to="/percentage-calculator"
+              className="rounded-2xl px-5 py-3 bg-white dark:bg-neutral-800 border border-black/5 dark:border-white/10 font-semibold hover:bg-neutral-50 dark:hover:bg-neutral-700"
+            >
+              Percentage Calculator
+            </Link>
           </div>
         </div>
       </div>
-    </section>
+    </main>
   );
 }
-function FeaturesPage() {
-  const features = [
-    {
-      t: "Two modes",
-      d: "Standard & Scientific, switch instantly.",
-    },
-    {
-      t: "Angle units",
-      d: "DEG/RAD for trig functions.",
-    },
-    {
-      t: "Safe Paste",
-      d: "Auto-convert × ÷ − π √ ; blocks sentences/emojis.",
-    },
-    {
-      t: "History & Memory",
-      d: "Full history + M+/M-/MR/MC.",
-    },
-    {
-      t: "Keyboard support",
-      d: "Digits, operators, Enter, Backspace, Esc.",
-    },
-    {
-      t: "Dark mode",
-      d: "One click, remembered locally.",
-    },
-  ];
 
+function PrivacyPage() {
   return (
-    <section className="max-w-6xl mx-auto px-4 py-12">
-      <h2 className="text-2xl md:text-4xl font-extrabold tracking-tight">
-        Features
-      </h2>
+    <main className="max-w-6xl mx-auto px-4 py-12 md:py-16">
+      <div className="max-w-4xl">
+        <p className="text-sm font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+          Privacy
+        </p>
 
-      <div className="mt-8 grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {features.map((f, i) => (
-          <div
-            key={i}
-            className="rounded-3xl p-5 bg-white/70 dark:bg-neutral-900/70 border border-black/5 dark:border-white/10"
-          >
-            <div className="text-lg font-semibold">{f.t}</div>
+        <h1 className="mt-3 text-4xl md:text-5xl font-extrabold tracking-tight">
+          Your calculations stay private.
+        </h1>
 
-            <div className="text-sm mt-1 text-neutral-600 dark:text-neutral-400">
-              {f.d}
-            </div>
+        <p className="mt-6 text-lg leading-relaxed text-neutral-600 dark:text-neutral-300">
+          DuoCalc is designed to keep calculations simple and privacy-conscious.
+          Your calculations are processed directly in your browser rather than
+          being sent to a remote calculator service.
+        </p>
+
+        <div className="mt-12 grid md:grid-cols-2 gap-5">
+          <div className="rounded-3xl border border-black/5 dark:border-white/10 bg-white/70 dark:bg-neutral-900/70 p-6 shadow-sm">
+            <div className="text-2xl mb-3">🔒</div>
+
+            <h2 className="text-xl font-bold">
+              Calculations stay in your browser
+            </h2>
+
+            <p className="mt-3 leading-relaxed text-neutral-600 dark:text-neutral-400">
+              Standard and scientific calculations are performed locally on
+              your device. DuoCalc does not require an account to use the
+              calculator.
+            </p>
           </div>
-        ))}
-      </div>
 
-      <div className="mt-10">
-        <h3 className="text-xl font-bold">
-          Popular calculators
-        </h3>
+          <div className="rounded-3xl border border-black/5 dark:border-white/10 bg-white/70 dark:bg-neutral-900/70 p-6 shadow-sm">
+            <div className="text-2xl mb-3">👤</div>
 
-        <div className="mt-4">
+            <h2 className="text-xl font-bold">
+              No account required
+            </h2>
+
+            <p className="mt-3 leading-relaxed text-neutral-600 dark:text-neutral-400">
+              You can use DuoCalc without creating a profile, entering your
+              name, or providing an email address.
+            </p>
+          </div>
+        </div>
+
+        <section className="mt-12 space-y-9">
+          <div>
+            <h2 className="text-2xl font-bold">
+              Information we may receive
+            </h2>
+
+            <p className="mt-3 leading-relaxed text-neutral-600 dark:text-neutral-300">
+              Like most websites, basic technical information may be processed
+              by hosting, security, or analytics services used to operate and
+              protect the website. This can include information such as browser
+              type, device type, approximate region, pages visited, and
+              technical request information.
+            </p>
+          </div>
+
+          <div>
+            <h2 className="text-2xl font-bold">
+              Calculator history and preferences
+            </h2>
+
+            <p className="mt-3 leading-relaxed text-neutral-600 dark:text-neutral-300">
+              Features such as calculator history, memory, or display
+              preferences may be stored locally in your browser when required
+              for the feature to work. Local browser data remains on your
+              device unless you clear it.
+            </p>
+          </div>
+
+          <div>
+            <h2 className="text-2xl font-bold">
+              Cookies
+            </h2>
+
+            <p className="mt-3 leading-relaxed text-neutral-600 dark:text-neutral-300">
+              DuoCalc may use essential browser storage or cookies where
+              required for site functionality, security, or preferences. If
+              advertising or additional analytics services are introduced,
+              this privacy notice should be updated to explain those services.
+            </p>
+          </div>
+
+          <div>
+            <h2 className="text-2xl font-bold">
+              Third-party services
+            </h2>
+
+            <p className="mt-3 leading-relaxed text-neutral-600 dark:text-neutral-300">
+              The website may rely on third-party infrastructure for hosting,
+              security, domain services, or performance. Those providers may
+              process limited technical information according to their own
+              privacy practices.
+            </p>
+          </div>
+
+          <div>
+            <h2 className="text-2xl font-bold">
+              Changes to this privacy notice
+            </h2>
+
+            <p className="mt-3 leading-relaxed text-neutral-600 dark:text-neutral-300">
+              This page may be updated if DuoCalc adds new features, analytics,
+              advertising, or other services that affect how information is
+              processed.
+            </p>
+          </div>
+        </section>
+
+        <div className="mt-12 rounded-3xl bg-indigo-50 dark:bg-indigo-950/30 p-7">
+          <h2 className="text-xl font-bold">
+            Privacy-first calculations
+          </h2>
+
+          <p className="mt-2 text-neutral-600 dark:text-neutral-300">
+            You can use the main DuoCalc calculator without creating an account.
+          </p>
+
           <Link
-            to="/percentage-calculator"
-            className="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline"
+            to="/calculator"
+            className="inline-block mt-4 font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
           >
-            Percentage Calculator
+            Open Calculator →
           </Link>
         </div>
       </div>
-    </section>
+    </main>
   );
 }
-
-function AboutPage(){ return (
-  <section className="max-w-6xl mx-auto px-4 py-12">
-    <h2 className="text-2xl md:text-4xl font-extrabold tracking-tight">About Dual Calculator</h2>
-    <p className="mt-3 text-neutral-600 dark:text-neutral-300 max-w-3xl">Dual Calculator runs entirely in your browser. Paste math, compute fast, and keep your data local.</p>
-  </section>
-); }
-
-function PrivacyPage(){ return (
-  <section className="max-w-6xl mx-auto px-4 py-12">
-    <h2 className="text-2xl md:text-4xl font-extrabold tracking-tight">Privacy Policy</h2>
-    <p className="mt-3 text-neutral-600 dark:text-neutral-300 max-w-3xl">Dual Calculator does not collect personal data. Theme preference is stored locally. Clipboard content is normalized and validated purely on-device.</p>
-  </section>
-); }
 
 function Layout({children, theme, setTheme}){
   const isDark = theme === "dark";
