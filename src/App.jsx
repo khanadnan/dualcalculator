@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { BrowserRouter as Router, Routes, Route, Link, Navigate } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, Link, Navigate, useLocation } from "react-router-dom";
 import { evaluateExpression, formatNumber } from "./engine";
 import { normalizeMathText, validateMathOnly } from "./safepaste";
 import PercentageCalculator from "./pages/PercentageCalculator.jsx";
@@ -124,6 +124,7 @@ const Panel=({children,title,right,dark})=>(
 );
 
 function Calculator({theme}){
+  const location = useLocation();
   const [mode,setMode]=useState("scientific");
   const [angleMode,setAngleMode]=useState("DEG");
   const [expression,setExpression]=useState("");
@@ -133,6 +134,69 @@ function Calculator({theme}){
   const [memory,setMemory]=useState(null);
   const [pasteError, setPasteError] = useState("");
   const pasteTargetRef = useRef(null);
+
+  useEffect(() => {
+  const canonical = document.querySelector(
+    'link[rel="canonical"]'
+  );
+
+  const metaDescription = document.querySelector(
+    'meta[name="description"]'
+  
+  
+  );
+  const ogUrl = document.querySelector(
+  'meta[property="og:url"]'
+  );
+
+  if (location.pathname === "/calculator") {
+    document.title =
+      "Free Online Calculator | Standard & Scientific Calculator | DuoCalc";
+
+    if (metaDescription) {
+      metaDescription.setAttribute(
+        "content",
+        "Use DuoCalc's free online standard and scientific calculator for everyday maths, percentages, trigonometry, logarithms, roots, powers and more."
+      );
+    }
+
+    if (canonical) {
+      canonical.setAttribute(
+        "href",
+        "https://duocalc.com/calculator"
+      );
+    }
+    if (ogUrl) {
+  ogUrl.setAttribute(
+    "content",
+    "https://duocalc.com/calculator"
+  );
+  }
+  } else if (location.pathname === "/") {
+    document.title =
+      "Free Online Calculators | DuoCalc";
+
+    if (metaDescription) {
+      metaDescription.setAttribute(
+        "content",
+        "Use DuoCalc's free online calculators for everyday maths, scientific calculations, percentages and more."
+      );
+    }
+
+    if (canonical) {
+      canonical.setAttribute(
+        "href",
+        "https://duocalc.com/"
+      );
+    }
+    if (ogUrl) {
+  ogUrl.setAttribute(
+    "content",
+    "https://duocalc.com/"
+  );
+  }
+  }
+}, [location.pathname]);
 
   const isDark=theme==="dark";
   const btnToggle=active=> isDark?`px-3 py-1 text-xs rounded-lg ${active?'bg-neutral-700 text-neutral-100 shadow':'text-neutral-300 hover:text-white hover:bg-neutral-800/70'}`:`px-3 py-1 text-xs rounded-lg ${active?'bg-white text-neutral-900 shadow':'text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100'}`;
