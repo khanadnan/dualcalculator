@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {TROY_GRAMS,parseMetalQuote,parseFx,convertMetalPrice,metalValue,fetchMetalPrices} from '../v2/metal-prices.js';
+import {TROY_GRAMS,TOLA_GRAMS,weightToGrams,priceToGram,parseMetalQuote,parseFx,convertMetalPrice,metalValue,fetchMetalPrices} from '../v2/metal-prices.js';
 import {zakatEstimate,calculateNisab} from '../v2/zakat.js';
 const now=Date.parse('2026-12-27T12:00:00Z');
 const quote=(symbol,price,at=now)=>({symbol,currency:'USD',price,updatedAt:new Date(at).toISOString()});
@@ -45,4 +45,33 @@ test('provider integration handles partial outage and does not request asset amo
  const out=await fetchMetalPrices({fetcher,now});
  assert.ok(out.gold);assert.equal(out.silver,null);assert.equal(out.fx.rates.GBP,.8);
  assert.equal(seen.length,3);assert.ok(seen.every(u=>/^https:\/\/(api.gold-api.com|open.er-api.com)\//.test(u)));
+});
+
+test('grams and tola produce equivalent gold and silver valuations, purity and Zakat',()=>{
+ assert.ok(Math.abs(TOLA_GRAMS-11.6638038)<1e-12);
+ assert.equal(weightToGrams(10,'tola'),10*TOLA_GRAMS);
+ assert.equal(weightToGrams(10,'grams'),10);
+ assert.equal(priceToGram(TOLA_GRAMS*80,'tola'),80);
+ for(const [purity,price] of [[22/24*100,80],[92.5,1]]){
+  const grams=weightToGrams(10,'tola');
+  const value=metalValue(grams,purity,price);
+  assert.ok(Math.abs(metalValue(10,purity,price,'tola')-value)<1e-9);
+  assert.ok(Math.abs(metalValue(10,purity,price*TOLA_GRAMS,'tola','tola')-value)<1e-9);
+  assert.equal(zakatEstimate({gold:value,nisabInput:1}).due,value*.025);
+ }
+ assert.equal(calculateNisab('gold',priceToGram(80*TOLA_GRAMS,'tola')),calculateNisab('gold',80));
+ assert.equal(calculateNisab('silver',priceToGram(TOLA_GRAMS,'tola')),calculateNisab('silver',1));
+ for(const bad of [-1,'',Infinity,'bad'])assert.throws(()=>weightToGrams(bad,'tola'));
+ assert.throws(()=>weightToGrams(1,'ounces'));
+ assert.throws(()=>priceToGram(1,'ounces'));
+});
+test('specialist market fetch selects only its own metal',async()=>{
+ for(const [metal,symbol] of [['gold','XAU'],['silver','XAG']]){
+  const seen=[],later=now+7200000;
+  const fetcher=async url=>{seen.push(url);return {ok:true,json:async()=>url.includes('gold-api')?quote(symbol,100,later):{...fx,time_last_update_unix:later/1000}}};
+  const out=await fetchMetalPrices({fetcher,now:later,metals:[metal]});
+  assert.ok(out[metal]);assert.equal(out[metal==='gold'?'silver':'gold'],null);
+  assert.ok(seen.some(u=>u.endsWith(symbol)));
+  assert.ok(!seen.some(u=>u.endsWith(symbol==='XAU'?'XAG':'XAU')));
+ }
 });

@@ -65,3 +65,6 @@ footer{border-top:1px solid var(--line);background:var(--surface);margin-top:60p
 .metal-holding-value{font-size:.84rem;margin-top:10px;color:var(--accent);font-weight:600;overflow-wrap:anywhere}
 .metal-result-source{font-size:.74rem;line-height:1.45;margin-top:4px;overflow-wrap:anywhere}
 @media(max-width:480px){.metal-board-heading{align-items:flex-start;flex-direction:column}.metal-quote{padding:9px}.metal-quote small{font-size:.7rem}.metal-holding-heading{align-items:stretch;flex-direction:column}}
+.metal-quotes.single{grid-template-columns:minmax(0,1fr)}
+.metal-quote .tola-quote{color:var(--ink);font-size:.9rem;font-weight:600;margin-bottom:5px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tola-help{font-size:.8rem;color:var(--muted);margin:8px 0 12px;overflow-wrap:anywhere}

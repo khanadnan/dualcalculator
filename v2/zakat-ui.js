@@ -1,10 +1,12 @@
 import {formatZakatMoney,zakatEstimate,nisabWeights,calculateNisab} from './zakat.js';
-import {fetchMetalPrices,convertMetalPrice,metalValue} from './metal-prices.js';
+import {fetchMetalPrices,convertMetalPrice,metalValue,TOLA_GRAMS,weightToGrams,priceToGram} from './metal-prices.js';
 export function initZakat(form){
   const $=id=>document.getElementById(id), result=$('zakat-results'), error=$('zakat-error'),
     status=$('zakat-copy-status'), copy=$('zakat-copy'), currency=form.elements.currency,
     method=form.elements.method, threshold=form.elements.nisabInput, nisabSource=form.elements.nisabSource,
     refresh=$('metal-refresh'), holdings=[...form.querySelectorAll('[data-metal]')];
+  const metals=holdings.map(block=>block.dataset.metal), nisabUnit=form.elements.nisabUnit;
+  const weightText=n=>n.toLocaleString('en-GB',{maximumFractionDigits:4});
   let last=null, market=null, fetching=false;
   const money=n=>formatZakatMoney(n,currency.value);
   const rateMoney=n=>new Intl.NumberFormat('en-GB',{style:'currency',currency:currency.value,currencyDisplay:'code',minimumFractionDigits:2,maximumFractionDigits:5}).format(n);
@@ -25,9 +27,11 @@ export function initZakat(form){
     const purity=e[m+'Purity'].value==='custom'?e[m+'CustomPurity'].value:e[m+'Purity'].value;
     const marketMode=e[m+'PriceSource'].value==='market';
     const q=marketMode?quote(m):null;
-    if(marketMode&&!q)throw Error('Latest '+m+' price unavailable. Select your own price per gram or enter a total value.');
+    if(marketMode&&!q)throw Error('Latest '+m+' price unavailable. Select your own price or enter a total value.');
+    const weightUnit=e[m+'WeightUnit'].value,priceUnit=marketMode?'grams':e[m+'PriceUnit'].value;
     const price=marketMode?q.perGram:e[m+'Price'].value;
-    return {value:metalValue(weight,purity,price),source:(marketMode?quoteText(q):'Your entered price')+' · '+rateMoney(Number(price))+'/g'};
+    const grams=weightToGrams(weight,weightUnit);
+    return {value:metalValue(weight,purity,price,weightUnit,priceUnit),usesMarket:marketMode,source:weightText(Number(weight))+(weightUnit==='tola'?' tola = '+weightText(grams)+' g':' g')+' · '+(marketMode?quoteText(q):'Your entered price')+' · '+rateMoney(Number(price))+(priceUnit==='tola'?'/tola':'/g')};
   }
   function syncHoldings(){
     for(const block of holdings){
@@ -36,7 +40,11 @@ export function initZakat(form){
       setVisible(block.querySelector('[data-mode="weight"]'),w);
       setVisible(block.querySelector('[data-custom-purity]'),w&&e[m+'Purity'].value==='custom');
       setVisible(block.querySelector('[data-manual-price]'),w&&e[m+'PriceSource'].value==='manual');
-      if(w){const out=$(m+'-holding-value');try{
+      if(w){const out=$(m+'-holding-value'),equivalent=$(m+'-weight-equivalent');
+        const weight=e[m+'Grams'].value,unit=e[m+'WeightUnit'].value;
+        equivalent.textContent='1 tola = 11.6638 grams. Choose the unit of your weight.';
+        if(weight!==''){try{const grams=weightToGrams(weight,unit);equivalent.textContent=weightText(Number(weight))+(unit==='tola'?' tola ≈ '+weightText(grams)+' grams':' grams ≈ '+weightText(grams/TOLA_GRAMS)+' tola')+' · 1 tola = 11.6638 g.'}catch{}}
+        try{
         if(!e[m+'Grams'].value){out.textContent='Enter weight to estimate value.';continue}
         const h=holdingInput(block);out.textContent='Estimated value: '+money(h.value)+' · '+h.source;
       }catch(ex){out.textContent=ex.message}}
@@ -44,12 +52,15 @@ export function initZakat(form){
   }
   function syncNisab(){
     const custom=method.value==='custom',manual=custom||nisabSource.value==='manual',m=method.value.split('-')[0];
-    setVisible($('nisab-source-field'),!custom);setVisible($('nisab-input-field'),manual);
-    $('nisab-label').textContent=custom?'Current Nisab amount':'Current pure '+m+' price per gram';
-    $('nisab-help').textContent=custom?'Enter a confirmed threshold in your currency.':'We multiply the price by '+nisabWeights[method.value]+' g.';
+    setVisible($('nisab-source-field'),!custom);setVisible($('nisab-input-field'),manual);setVisible($('nisab-unit-field'),!custom&&manual);
+    $('nisab-label').textContent=custom?'Current Nisab amount':'Current pure '+m+' price';
+    $('nisab-help').textContent=custom?'Enter a confirmed threshold in your currency.':'We convert your price to a per-gram rate, then multiply by '+nisabWeights[method.value]+' g.';
     if(custom){$('nisab-preview').textContent='';return;}
-    const q=manual?null:quote(m),price=manual?Number(threshold.value):q?.perGram;
-    try{$('nisab-preview').textContent=price>0?'Estimated Nisab: '+money(calculateNisab(method.value,price))+(q?' · '+quoteText(q):' · Your entered price'):manual?'Enter the current local price per gram.':'Latest '+m+' price unavailable. Choose your own price per gram or enter a confirmed Nisab.'}catch{$('nisab-preview').textContent='Enter a valid price per gram.'}
+    const q=manual?null:quote(m);
+    try{
+      const price=manual?(threshold.value?priceToGram(threshold.value,nisabUnit.value):null):q?.perGram;
+      $('nisab-preview').textContent=price>0?'Estimated Nisab: '+money(calculateNisab(method.value,price))+(q?' · '+quoteText(q):' · Your entered price'):manual?'Enter the current local price per gram or tola.':'Latest '+m+' price unavailable. Choose your own price or enter a confirmed Nisab.';
+    }catch{$('nisab-preview').textContent='Enter a valid price.'}
   }
   function labels(){
     form.querySelectorAll('[data-currency]').forEach(span=>span.textContent=currency.value);
@@ -57,22 +68,23 @@ export function initZakat(form){
   }
   function renderBoard(){
     let count=0;
-    for(const m of ['gold','silver']){
+    for(const m of metals){
       const q=quote(m);
       $(m+'-quote').textContent=q?rateMoney(q.perGram)+'/g':fetching?'Loading…':'Unavailable';
+      $(m+'-quote-tola').textContent=q?rateMoney(q.perGram*TOLA_GRAMS)+'/tola':'';
       $(m+'-time').textContent=q?('Quote: '+stamp(q.updatedAt)+(Date.now()-q.updatedAt>24*60*60*1000?' · last market quote':'')):'Enter a local price manually';
       if(q)count++;
     }
     $('metal-fx-time').textContent=currency.value==='USD'?'(No currency conversion)':market?.fx?.updatedAt?'(FX: '+stamp(market.fx.updatedAt)+')':'(FX unavailable)';
-    $('metal-price-status').textContent=fetching?'Checking market sources…':count===2?'Latest available spot quotes. Markets may be closed on weekends and holidays.':count?'One quote is unavailable; use a manual price where needed.':'Market prices could not be loaded. Manual price and total-value entry are available.';
+    $('metal-price-status').textContent=fetching?'Checking market sources…':count===metals.length?'Latest available spot quotes. Markets may be closed on weekends and holidays.':count?'One quote is unavailable; use a manual price where needed.':'Market prices could not be loaded. Manual price and total-value entry are available.';
     refresh.disabled=fetching;
     labels();
   }
   async function load(){
     if(fetching)return;
     fetching=true;renderBoard();
-    try{let storage;try{storage=localStorage}catch{}market=await fetchMetalPrices({storage})}catch{market=null}
-    finally{fetching=false;renderBoard();if(last&&(Object.values(last.metals).some(h=>h.source.startsWith('Market quote'))||last.nisabSource.startsWith('Market quote')))invalidate()}
+    try{let storage;try{storage=localStorage}catch{}market=await fetchMetalPrices({storage,metals})}catch{market=null}
+    finally{fetching=false;renderBoard();if(last&&(Object.values(last.metals).some(h=>h.usesMarket)||last.nisabSource.startsWith('Market quote')))invalidate()}
   }
   function row(label,value,main=false){
     const line=document.createElement('div');line.className='result-row'+(main?' main-result':'');
@@ -100,6 +112,7 @@ export function initZakat(form){
         if(!q)throw Error('Latest Nisab price unavailable. Choose your own price or enter a confirmed Nisab amount.');
         values.nisabInput=q.perGram;origin=quoteText(q)+' · '+rateMoney(q.perGram)+'/g';
       }
+      if(method.value!=='custom'&&nisabSource.value==='manual'){values.nisabInput=priceToGram(threshold.value,nisabUnit.value);origin+=' · '+rateMoney(Number(threshold.value))+(nisabUnit.value==='tola'?'/tola':'/g');}
       last={...zakatEstimate(values),metals,nisabSource:origin};render();if(matchMedia('(max-width:900px)').matches)$('zakat-result-title').focus()
     }catch(ex){error.textContent=ex.message;}
   });

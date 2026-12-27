@@ -44,6 +44,16 @@ test('generated static catalogue, canonical URLs, assets, links and sitemap',()=
   assert.ok(html.includes('name="'+metal+'Grams"'));
   assert.ok(html.includes('name="'+metal+'Price"'));
   assert.ok(html.includes('id="metal-refresh"'));
+  const other=metal==='gold'?'silver':'gold';
+  assert.ok(html.includes('id="'+metal+'-quote-tola"'));
+  assert.ok(!html.includes('id="'+other+'-quote"'));
+  assert.ok(!html.includes('https://gold-api.com/assets/'+other));
+  assert.ok(html.includes('name="'+metal+'WeightUnit"'));
+  assert.ok(html.includes('name="'+metal+'PriceUnit"'));
+  assert.ok(html.includes('1 tola = 11.6638 grams'));
+  assert.ok(html.includes('name="nisabUnit"'));
+  assert.ok(zakat.includes('id="'+metal+'-quote-tola"'));
+  assert.ok(zakat.includes('name="'+metal+'WeightUnit"'));
  }
  assert.ok(readFileSync('dist/assets/zakat-ui.js','utf8').includes('./metal-prices.js?v='+version));
 

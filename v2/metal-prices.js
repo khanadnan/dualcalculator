@@ -1,5 +1,6 @@
 import {currencies} from './zakat.js';
 export const TROY_GRAMS=31.1034768;
+export const TOLA_GRAMS=TROY_GRAMS*3/8;
 export const symbols={gold:'XAU',silver:'XAG'};
 export const MAX_QUOTE_AGE=96*60*60*1000; // allow a dated last market quote across weekends
 const FX_MAX_AGE=48*60*60*1000;
@@ -30,8 +31,20 @@ export function convertMetalPrice(quote,fx,currency,now=Date.now()){
   if(!finitePositive(perGram))throw Error('Metal price unavailable.');
   return {perGram,updatedAt:quote.updatedAt,fxUpdatedAt:currency==='USD'?null:fx.updatedAt};
 }
-export function metalValue(weight,purity,price){
-  const w=Number(weight),p=Number(purity),r=Number(price);
+export function weightToGrams(weight,unit='grams'){
+  const n=Number(weight);
+  if(String(weight??'').trim()===''||!Number.isFinite(n)||n<0||!['grams','tola'].includes(unit))throw Error('Enter a valid weight and unit.');
+  const grams=n*(unit==='tola'?TOLA_GRAMS:1);
+  if(!Number.isFinite(grams))throw Error('Weight exceeds the supported range.');
+  return grams;
+}
+export function priceToGram(price,unit='grams'){
+  const n=Number(price);
+  if(!finitePositive(n)||!['grams','tola'].includes(unit))throw Error('Enter a valid pure metal price and unit.');
+  return n/(unit==='tola'?TOLA_GRAMS:1);
+}
+export function metalValue(weight,purity,price,weightUnit='grams',priceUnit='grams'){
+  const w=weightToGrams(weight,weightUnit),p=Number(purity),r=priceToGram(price,priceUnit);
   if(String(weight??'').trim()===''||String(purity??'').trim()===''||String(price??'').trim()===''||!Number.isFinite(w)||w<0||!Number.isFinite(p)||p<=0||p>100||!finitePositive(r))throw Error('Enter valid weight, purity and price per gram.');
   const value=w*(p/100)*r;
   if(!Number.isFinite(value))throw Error('Metal value exceeds the supported range.');
@@ -60,9 +73,10 @@ async function cachedJson(key,url,ttl,validate,{fetcher=fetch,storage,now=Date.n
   try{return await promise}finally{inflight.delete(key)}
 }
 export async function fetchMetalPrices(options={}){
+  const metals=options.metals??['gold','silver'];
   const [gold,silver,fx]=await Promise.allSettled([
-    cachedJson('gold','https://api.gold-api.com/price/XAU',5*60*1000,(x,now)=>parseMetalQuote(x,'gold',now),options),
-    cachedJson('silver','https://api.gold-api.com/price/XAG',5*60*1000,(x,now)=>parseMetalQuote(x,'silver',now),options),
+    metals.includes('gold')?cachedJson('gold','https://api.gold-api.com/price/XAU',5*60*1000,(x,now)=>parseMetalQuote(x,'gold',now),options):null,
+    metals.includes('silver')?cachedJson('silver','https://api.gold-api.com/price/XAG',5*60*1000,(x,now)=>parseMetalQuote(x,'silver',now),options):null,
     cachedJson('fx','https://open.er-api.com/v6/latest/USD',60*60*1000,parseFx,options)
   ]);
   return {gold:gold.status==='fulfilled'?gold.value:null,silver:silver.status==='fulfilled'?silver.value:null,fx:fx.status==='fulfilled'?fx.value:null};
