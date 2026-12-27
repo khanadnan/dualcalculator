@@ -25,7 +25,13 @@ test('generated static catalogue, canonical URLs, assets, links and sitemap',()=
   }
   for(const match of html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g))JSON.parse(match[1]);
  }
- for(const t of tools)assert.ok(existsSync('dist/'+t.slug+'.html'));
+ for(const slug of [...tools.map(t=>t.slug),'calculator','scientific-calculator']){
+   const html=readFileSync('dist/'+slug+'.html','utf8');
+   const guide=html.match(/<section class="usage-guide"[^>]*>(.*?)<\/section>/s);
+   assert.ok(guide,slug+' missing guide');
+   assert.ok(guide[1].includes('How to use this calculator'),slug);
+   const steps=guide[1].match(/<li>/g)||[];assert.ok(steps.length>=2&&steps.length<=4,slug);
+ }
  const zakat=readFileSync('dist/zakat-calculator.html','utf8');
  const version=zakat.match(/src="\/assets\/([a-f0-9]{12})\/client\.js"/)?.[1];
  assert.ok(version,'client asset version missing');

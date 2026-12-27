@@ -6,7 +6,7 @@ export const SAFE_CHARS_REGEX = /^[0-9+\-*/^()!%.\s_a-zA-Zπ√÷×·−—–,]
 
 export function normalizeMathText(raw){
   let s = (raw || "").toString();
-  if (s.length > 2000) s = s.slice(0,2000);
+  if (s.length > 2000) throw new Error('Expression is too long (maximum 2,000 characters).');
 
   s = s
     .replace(/[−—–]/g, "-")
@@ -21,14 +21,10 @@ export function normalizeMathText(raw){
     const hasDot = token.includes('.');
     const commaCount = (token.match(/,/g) || []).length;
 
-    // If there's exactly one comma and no dot, treat the comma as decimal
-    if (!hasDot && commaCount === 1) {
-      token = token.replace(',', '.');
-    }
-
-    // Remove any remaining thousands commas like 1,234 or 1,234,567
-    token = token.replace(/,(?=\d{3}(\D|$))/g, "");
-
+    // Standard English digit grouping takes priority; a single other comma
+    // is accepted as a decimal separator (e.g. 1,5).
+    if (/^\d{1,3}(?:,\d{3})+(?:\.\d+)?$/.test(token)) return token.replaceAll(',', '');
+    if (!hasDot && commaCount === 1 && /^\d+,\d+$/.test(token)) return token.replace(',', '.');
     return token;
   });
 
@@ -57,3 +53,4 @@ export function validateMathOnly(s){
   }
   return { ok:true, reason:"" };
 }
+

@@ -68,3 +68,9 @@ footer{border-top:1px solid var(--line);background:var(--surface);margin-top:60p
 .metal-quotes.single{grid-template-columns:minmax(0,1fr)}
 .metal-quote .tola-quote{color:var(--ink);font-size:.9rem;font-weight:600;margin-bottom:5px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .tola-help{font-size:.8rem;color:var(--muted);margin:8px 0 12px;overflow-wrap:anywhere}
+.usage-guide{margin:0 0 20px;border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:16px 20px}
+.usage-guide h2{font-size:1.02rem;letter-spacing:-.015em;margin:0 0 9px}
+.usage-guide ol{margin:0;padding-left:1.4rem;display:grid;gap:4px;color:var(--muted);font-size:.9rem}
+.usage-guide li{padding-left:.2rem}
+.usage-guide li::marker{font-weight:700;color:var(--accent)}
+@media(max-width:480px){.usage-guide{padding:13px 15px}.usage-guide ol{font-size:.84rem}}

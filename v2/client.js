@@ -7,7 +7,33 @@ if(filter){filter.value=new URLSearchParams(location.search).get('q')||'';const 
 const zakatForm=$('#zakat-form');
 if(zakatForm){const {initZakat}=await import('./zakat-ui.js');initZakat(zakatForm)}
 const form=$('#tool-form');
-if(form){const {tools,calculate,num,money}=await import('./catalog.js');const tool=tools.find(t=>t.slug===form.dataset.slug);const output=$('#results');const error=$('#error');const show=()=>{try{const rows=calculate(tool,tool.fields.map((_,j)=>form.elements['f'+j].value));output.replaceChildren();rows.forEach((r,j)=>{const line=document.createElement('div');line.className='result-row'+(j===0?' main-result':'');const label=document.createElement('span'),value=document.createElement('strong');label.textContent=r.label;value.textContent=typeof r.value==='number'?(r.unit==='GBP'?money(r.value):num(r.value)+(r.unit?' '+r.unit:'')):r.value;line.append(label,value);output.append(line)});error.textContent=''}catch(e){error.textContent=e.message;output.textContent='Check your inputs.'}};form.addEventListener('submit',e=>{e.preventDefault();show()});form.addEventListener('input',()=>{output.textContent='Select Calculate to update the result.';error.textContent=''});form.addEventListener('reset',()=>setTimeout(()=>{error.textContent='';output.textContent='Enter values and select Calculate.'},0));$('#copy-result').onclick=async()=>{try{await navigator.clipboard.writeText(output.innerText);$('#copy-status').textContent='Copied.'}catch{$('#copy-status').textContent='Copy unavailable; select and copy the result manually.'}}}
+if(form){
+ const {tools,calculate,num,money}=await import('./catalog.js');
+ const tool=tools.find(t=>t.slug===form.dataset.slug),output=$('#results'),error=$('#error'),copy=$('#copy-result'),status=$('#copy-status');
+ const invalidate=(message='Select Calculate to update the result.')=>{output.textContent=message;error.textContent='';status.textContent='';copy.disabled=true};
+ const syncShape=()=>{
+   if(!['area-calculator','volume-calculator'].includes(tool.slug))return;
+   const irrelevant=['circle','cylinder'].includes(form.elements.f0.value);
+   const width=form.elements.f2; width.disabled=irrelevant;width.hidden=irrelevant;form.querySelector('label[for="field-2"]').hidden=irrelevant;
+   form.querySelector('label[for="field-1"]').textContent=irrelevant?'Radius':form.elements.f0.value==='triangle'?'Base':'Length';
+   form.querySelector('label[for="field-2"]').textContent=form.elements.f0.value==='triangle'?'Perpendicular height':'Width';
+ };
+ const show=()=>{
+   try{
+     const rows=calculate(tool,tool.fields.map((_,j)=>form.elements['f'+j].value));
+     output.replaceChildren();
+     rows.forEach((r,j)=>{const line=document.createElement('div');line.className='result-row'+(j===0?' main-result':'');const label=document.createElement('span'),value=document.createElement('strong');label.textContent=r.label;value.textContent=typeof r.value==='number'?(r.unit==='GBP'?money(r.value):num(r.value)+(r.unit?' '+r.unit:'')):r.value;line.append(label,value);output.append(line)});
+     error.textContent='';status.textContent='';copy.disabled=false;
+   }catch(e){invalidate('Check your inputs.');error.textContent=e.message}
+ };
+ form.addEventListener('submit',e=>{e.preventDefault();show()});
+ form.addEventListener('input',()=>{syncShape();invalidate()});
+ form.addEventListener('change',()=>{syncShape();invalidate()});
+ form.addEventListener('reset',()=>setTimeout(()=>{syncShape();invalidate('Enter values and select Calculate.')},0));
+ copy.disabled=!output.querySelector('.result-row');
+ copy.onclick=async()=>{if(copy.disabled)return;try{await navigator.clipboard.writeText(output.innerText);status.textContent='Copied.'}catch{status.textContent='Copy unavailable; select and copy the result manually.'}};
+ syncShape();
+}
 const calc=$('#scientific');
 if(calc){const {evaluateExpression,formatNumber}=await import('./engine.js');const {normalizeMathText}=await import('./safepaste.js');const input=$('#expression'),result=$('#math-result'),angle=$('#angle'),status=$('#math-status'),history=$('#history');let ans=null,memory=null,lastResult=null;
  const evaluate=()=>evaluateExpression(normalizeMathText(input.value),{angleMode:angle.value,ansValue:ans});
