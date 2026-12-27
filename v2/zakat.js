@@ -8,7 +8,7 @@ export const currencies = Object.freeze({
   OMR:'Omani rial', EGP:'Egyptian pound', ZAR:'South African rand', MAD:'Moroccan dirham',
   NGN:'Nigerian naira', KES:'Kenyan shilling', JPY:'Japanese yen', CHF:'Swiss franc'
 });
-export const nisabWeights = Object.freeze({gold:87.48,silver:612.36});
+export const nisabWeights = Object.freeze({gold:87.48,silver:612.36,'gold-alt':85,'silver-alt':595});
 export function formatZakatMoney(value,currency='GBP'){
   if(!Object.hasOwn(currencies,currency))throw Error('Choose a supported currency.');
   return new Intl.NumberFormat('en-GB',{style:'currency',currency,currencyDisplay:'code'}).format(value);

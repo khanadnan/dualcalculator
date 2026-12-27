@@ -33,9 +33,23 @@ test('generated static catalogue, canonical URLs, assets, links and sitemap',()=
  assert.ok(readFileSync('dist/assets/client.js','utf8').includes('./zakat-ui.js?v='+version));
  assert.ok(readFileSync('dist/assets/zakat-ui.js','utf8').includes('./zakat.js?v='+version));
  assert.ok(zakat.includes('id="zakat-form"'));
+ assert.ok(zakat.includes('id="gold-quote"'));
+ assert.ok(zakat.includes('name="goldGrams"'));
+ assert.ok(zakat.includes('name="silverGrams"'));
+ assert.ok(zakat.includes('https://gold-api.com/assets/gold'));
+ assert.ok(zakat.includes('Rates By Exchange Rate API'));
+ for(const metal of ['gold','silver']){
+  const html=readFileSync('dist/'+metal+'-zakat-calculator.html','utf8');
+  assert.ok(html.includes('data-specialist="'+metal+'"'));
+  assert.ok(html.includes('name="'+metal+'Grams"'));
+  assert.ok(html.includes('name="'+metal+'Price"'));
+  assert.ok(html.includes('id="metal-refresh"'));
+ }
+ assert.ok(readFileSync('dist/assets/zakat-ui.js','utf8').includes('./metal-prices.js?v='+version));
+
  assert.ok(zakat.includes('id="zakat-currency"'));
  assert.ok(zakat.includes('<option value="PKR">'));
- assert.ok(zakat.includes('<option value="gold">'));
+ assert.ok(zakat.includes('<option value="gold"'));
  assert.ok(zakat.includes('name="nisabInput" required'));
  assert.ok(!zakat.includes('value="5000"'));
  assert.ok(zakat.includes('id="zakat-results" aria-live="polite"'));

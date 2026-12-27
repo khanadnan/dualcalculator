@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {TROY_GRAMS,parseMetalQuote,parseFx,convertMetalPrice,metalValue,fetchMetalPrices} from '../v2/metal-prices.js';
+import {zakatEstimate} from '../v2/zakat.js';
+const now=Date.parse('2026-12-27T12:00:00Z');
+const quote=(symbol,price,at=now)=>({symbol,currency:'USD',price,updatedAt:new Date(at).toISOString()});
+const fx={result:'success',base_code:'USD',time_last_update_unix:now/1000,rates:{GBP:.8,PKR:280,EUR:.9}};
+test('per-troy-ounce quotes convert correctly to local pure-metal price per gram',()=>{
+ const gold=parseMetalQuote(quote('XAU',TROY_GRAMS*100),'gold',now), rates=parseFx(fx,now);
+ assert.equal(convertMetalPrice(gold,rates,'GBP',now).perGram,80);
+ assert.equal(convertMetalPrice(gold,rates,'PKR',now).perGram,28000);
+ assert.equal(convertMetalPrice(gold,null,'USD',now).perGram,100);
+ assert.throws(()=>convertMetalPrice(gold,null,'GBP',now));
+ assert.throws(()=>convertMetalPrice(gold,rates,'AED',now));
+});
+test('reject stale future and invalid provider prices; allow a dated weekend quote',()=>{
+ assert.throws(()=>parseMetalQuote(quote('XAG',0),'silver',now));
+ assert.throws(()=>parseMetalQuote(quote('XAU',5),'silver',now));
+ assert.throws(()=>parseMetalQuote(quote('XAU',100,now-5*86400000),'gold',now));
+ assert.throws(()=>parseMetalQuote(quote('XAU',100,now+86400000),'gold',now));
+ assert.ok(parseMetalQuote(quote('XAU',100,now-2*86400000),'gold',now));
+ assert.throws(()=>parseFx({...fx,time_last_update_unix:now/1000-3*86400},now));
+});
+test('weight and price calculate purity-adjusted values and Zakat without double counting',()=>{
+ assert.equal(metalValue(100,75,80),6000);
+ assert.equal(metalValue(1000,92.5,1),925);
+ assert.ok(Math.abs(metalValue(120,22/24*100,100)-11000)<1e-8);
+ const gold=metalValue(100,100,80),silver=metalValue(1000,92.5,1);
+ const result=zakatEstimate({gold,silver,cash:1000,method:'silver',nisabInput:1});
+ assert.equal(result.assets,9925);assert.equal(result.due,248.125);
+ assert.equal(zakatEstimate({gold:8000,method:'gold-alt',nisabInput:90}).nisab,7650);
+ for(const p of [0,-1,101,''])assert.throws(()=>metalValue(100,p,80));
+});
+test('provider integration handles partial outage and does not request asset amounts',async()=>{
+ const seen=[];
+ const fetcher=async url=>{seen.push(url);return {ok:!url.endsWith('XAG'),json:async()=>url.endsWith('XAU')?quote('XAU',3100):fx}};
+ const out=await fetchMetalPrices({fetcher,now});
+ assert.ok(out.gold);assert.equal(out.silver,null);assert.equal(out.fx.rates.GBP,.8);
+ assert.equal(seen.length,3);assert.ok(seen.every(u=>/^https:\/\/(api.gold-api.com|open.er-api.com)\//.test(u)));
+});
