@@ -34,3 +34,5 @@ Salary is an annualised approximation, not payroll software; pension deductions,
 
 ## Guided multi-currency Zakat calculator
 The main /zakat-calculator uses a dedicated three-section form, 26 ISO currencies, optional asset fields and user-confirmed Nisab. It uses the same shared estimate formula as the catalogue, with manual Nisab or current local price-per-gram inputs (87.48 g gold / 612.36 g silver; for alternative scholarly weights use the custom threshold). No FX conversion, live price API or default Nisab is provided. Switching currency preserves numeric asset values with an explicit warning and clears the Nisab to prevent reuse of a threshold in the wrong currency. Related specialist Zakat tools remain GBP-based. See https://nzf.org.uk/nisab/ for guidance.
+
+Static assets and local module imports use a shared content-hash query version so new HTML does not reuse old cached scripts or styles.

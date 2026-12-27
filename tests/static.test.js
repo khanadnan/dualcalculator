@@ -27,6 +27,11 @@ test('generated static catalogue, canonical URLs, assets, links and sitemap',()=
  }
  for(const t of tools)assert.ok(existsSync('dist/'+t.slug+'.html'));
  const zakat=readFileSync('dist/zakat-calculator.html','utf8');
+ const version=zakat.match(/src="\/assets\/client\.js\?v=([a-f0-9]{12})"/)?.[1];
+ assert.ok(version,'client asset version missing');
+ assert.ok(zakat.includes('/assets/styles.css?v='+version));
+ assert.ok(readFileSync('dist/assets/client.js','utf8').includes('./zakat-ui.js?v='+version));
+ assert.ok(readFileSync('dist/assets/zakat-ui.js','utf8').includes('./zakat.js?v='+version));
  assert.ok(zakat.includes('id="zakat-form"'));
  assert.ok(zakat.includes('id="zakat-currency"'));
  assert.ok(zakat.includes('<option value="PKR">'));

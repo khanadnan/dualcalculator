@@ -1,6 +1,11 @@
-import { mkdir, writeFile, cp, rm } from 'node:fs/promises';
+import { mkdir, writeFile, cp, rm, readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { tools, categories, calculate, num, money } from '../v2/catalog.js';
 import { currencies } from '../v2/zakat.js';
+const assetFiles=Object.fromEntries([...['catalog.js','styles.css','client.js','theme.js','zakat.js','zakat-ui.js'].map(f=>[f,'v2/'+f]),...['engine.js','safepaste.js'].map(f=>[f,'src/'+f])]);
+const assetContents=Object.fromEntries(await Promise.all(Object.entries(assetFiles).map(async ([name,path])=>[name,await readFile(path,'utf8')])));
+const assetVersion=createHash('sha256').update(JSON.stringify(assetContents)).digest('hex').slice(0,12);
+const assetUrl=name=>'/assets/'+name+'?v='+assetVersion;
 const base='https://duocalc.com';
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const a=(url,label,cls='')=>`<a href="${esc(url)}" class="${cls}">${esc(label)}</a>`;
@@ -17,7 +22,7 @@ const pages=[];
 function page(path,title,description,body,{noindex=false,schema=null}={}){
  const canonical=base+path, displayTitle=title+' | DuoCalc';
  const data=schema?'<script type="application/ld+json">'+JSON.stringify(schema).replaceAll('<','\\u003c')+'</script>':'';
- const html=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(displayTitle)}</title><meta name="description" content="${esc(description)}"><meta name="robots" content="${noindex?'noindex, follow':'index, follow'}"><link rel="canonical" href="${canonical}"><meta property="og:type" content="website"><meta property="og:site_name" content="DuoCalc"><meta property="og:title" content="${esc(displayTitle)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${canonical}"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="${esc(displayTitle)}"><meta name="twitter:description" content="${esc(description)}"><meta name="theme-color" content="#144c55"><link rel="icon" href="/logo.svg"><link rel="stylesheet" href="/assets/styles.css"><script src="/assets/theme.js"></script>${data}</head><body><a class="skip" href="#content">Skip to content</a><header><div class="wrap nav"><a class="brand" href="/"><img src="/logo.svg" width="38" height="38" alt="">DuoCalc</a><nav aria-label="Main navigation">${a('/calculators','All tools')}${a('/calculator','Calculator')}${a('/features','Features')}</nav><button id="theme" type="button" aria-label="Switch colour theme">◐</button></div></header><main id="content" class="wrap">${body}</main>${footer}<script type="module" src="/assets/client.js"></script></body></html>`;
+ const html=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(displayTitle)}</title><meta name="description" content="${esc(description)}"><meta name="robots" content="${noindex?'noindex, follow':'index, follow'}"><link rel="canonical" href="${canonical}"><meta property="og:type" content="website"><meta property="og:site_name" content="DuoCalc"><meta property="og:title" content="${esc(displayTitle)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${canonical}"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="${esc(displayTitle)}"><meta name="twitter:description" content="${esc(description)}"><meta name="theme-color" content="#144c55"><link rel="icon" href="/logo.svg"><link rel="stylesheet" href="${assetUrl('styles.css')}"><script src="${assetUrl('theme.js')}"></script>${data}</head><body><a class="skip" href="#content">Skip to content</a><header><div class="wrap nav"><a class="brand" href="/"><img src="/logo.svg" width="38" height="38" alt="">DuoCalc</a><nav aria-label="Main navigation">${a('/calculators','All tools')}${a('/calculator','Calculator')}${a('/features','Features')}</nav><button id="theme" type="button" aria-label="Switch colour theme">◐</button></div></header><main id="content" class="wrap">${body}</main>${footer}<script type="module" src="${assetUrl('client.js')}"></script></body></html>`;
  pages.push({path,html,noindex});
 }
 const crumbs=(title,category)=>`<nav class="crumb" aria-label="Breadcrumb">${a('/','Home')} <span>›</span> ${a('/calculators','Calculators')}${category?' <span>›</span> '+a('/category/'+catSlug(category),category):''} <span>›</span> <span aria-current="page">${esc(title)}</span></nav>`;
@@ -68,8 +73,10 @@ page('/disclaimer','Calculator Disclaimer','Understand the limitations of DuoCal
 page('/404','Page not found','This page could not be found.',`<section class="page-intro"><h1>Page not found</h1><p>Try the calculator directory to find the tool you need.</p>${a('/calculators','Find a calculator','primary')}</section>`,{noindex:true});
 await rm('dist',{recursive:true,force:true});await mkdir('dist/assets',{recursive:true});
 await cp('public','dist',{recursive:true});
-for(const file of ['catalog.js','styles.css','client.js','theme.js','zakat.js','zakat-ui.js'])await cp('v2/'+file,'dist/assets/'+file);
-await cp('src/engine.js','dist/assets/engine.js');await cp('src/safepaste.js','dist/assets/safepaste.js');
+for(const [file,content] of Object.entries(assetContents)){
+ const versioned=file.endsWith('.js')?content.replace(/(['"])\.\/([a-z-]+\.js)\1/g,(match,quote,name)=>Object.hasOwn(assetFiles,name)?quote+'./'+name+'?v='+assetVersion+quote:match):content;
+ await writeFile('dist/assets/'+file,versioned);
+}
 for(const p of pages){const path=p.path==='/'?'dist/index.html':'dist'+p.path+'.html';await mkdir(path.slice(0,path.lastIndexOf('/')),{recursive:true});await writeFile(path,p.html)}
 await writeFile('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+pages.filter(p=>!p.noindex).map(p=>'<url><loc>'+base+p.path+'</loc></url>').join('\n')+'\n</urlset>');
 await writeFile('dist/_headers','/assets/*\n  Cache-Control: public, max-age=3600\n  X-Content-Type-Options: nosniff\n/*\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Content-Type-Options: nosniff\nhttps://:project.pages.dev/*\n  X-Robots-Tag: noindex\nhttps://:deployment.dualcalculator.pages.dev/*\n  X-Robots-Tag: noindex\n');
