@@ -5,7 +5,7 @@ import { currencies } from '../v2/zakat.js';
 const assetFiles=Object.fromEntries([...['catalog.js','styles.css','client.js','theme.js','zakat.js','zakat-ui.js','metal-prices.js'].map(f=>[f,'v2/'+f]),...['engine.js','safepaste.js'].map(f=>[f,'src/'+f])]);
 const assetContents=Object.fromEntries(await Promise.all(Object.entries(assetFiles).map(async ([name,path])=>[name,await readFile(path,'utf8')])));
 const assetVersion=createHash('sha256').update(JSON.stringify(assetContents)).digest('hex').slice(0,12);
-const assetUrl=name=>'/assets/'+name+'?v='+assetVersion;
+const assetUrl=name=>'/assets/'+assetVersion+'/'+name;
 const base='https://duocalc.com';
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const a=(url,label,cls='')=>`<a href="${esc(url)}" class="${cls}">${esc(label)}</a>`;
@@ -103,9 +103,12 @@ page('/disclaimer','Calculator Disclaimer','Understand the limitations of DuoCal
 page('/404','Page not found','This page could not be found.',`<section class="page-intro"><h1>Page not found</h1><p>Try the calculator directory to find the tool you need.</p>${a('/calculators','Find a calculator','primary')}</section>`,{noindex:true});
 await rm('dist',{recursive:true,force:true});await mkdir('dist/assets',{recursive:true});
 await cp('public','dist',{recursive:true});
+await mkdir('dist/assets/'+assetVersion,{recursive:true});
 for(const [file,content] of Object.entries(assetContents)){
- const versioned=file.endsWith('.js')?content.replace(/(['"])\.\/([a-z-]+\.js)\1/g,(match,quote,name)=>Object.hasOwn(assetFiles,name)?quote+'./'+name+'?v='+assetVersion+quote:match):content;
- await writeFile('dist/assets/'+file,versioned);
+ // Use a unique URL path, not a query string: some CDN caches ignore query parameters.
+ await writeFile('dist/assets/'+assetVersion+'/'+file,content);
+ // Keep unversioned files available for legacy cached HTML during the transition.
+ await writeFile('dist/assets/'+file,content);
 }
 for(const p of pages){const path=p.path==='/'?'dist/index.html':'dist'+p.path+'.html';await mkdir(path.slice(0,path.lastIndexOf('/')),{recursive:true});await writeFile(path,p.html)}
 await writeFile('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+pages.filter(p=>!p.noindex).map(p=>'<url><loc>'+base+p.path+'</loc></url>').join('\n')+'\n</urlset>');

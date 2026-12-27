@@ -27,11 +27,11 @@ test('generated static catalogue, canonical URLs, assets, links and sitemap',()=
  }
  for(const t of tools)assert.ok(existsSync('dist/'+t.slug+'.html'));
  const zakat=readFileSync('dist/zakat-calculator.html','utf8');
- const version=zakat.match(/src="\/assets\/client\.js\?v=([a-f0-9]{12})"/)?.[1];
+ const version=zakat.match(/src="\/assets\/([a-f0-9]{12})\/client\.js"/)?.[1];
  assert.ok(version,'client asset version missing');
- assert.ok(zakat.includes('/assets/styles.css?v='+version));
- assert.ok(readFileSync('dist/assets/client.js','utf8').includes('./zakat-ui.js?v='+version));
- assert.ok(readFileSync('dist/assets/zakat-ui.js','utf8').includes('./zakat.js?v='+version));
+ assert.ok(zakat.includes('/assets/'+version+'/styles.css'));
+ assert.ok(readFileSync('dist/assets/'+version+'/client.js','utf8').includes('./zakat-ui.js'));
+ assert.ok(readFileSync('dist/assets/'+version+'/zakat-ui.js','utf8').includes('./zakat.js'));
  assert.ok(zakat.includes('id="zakat-form"'));
  assert.ok(zakat.includes('id="gold-quote"'));
  assert.ok(zakat.includes('name="goldGrams"'));
@@ -55,7 +55,7 @@ test('generated static catalogue, canonical URLs, assets, links and sitemap',()=
   assert.ok(zakat.includes('id="'+metal+'-quote-tola"'));
   assert.ok(zakat.includes('name="'+metal+'WeightUnit"'));
  }
- assert.ok(readFileSync('dist/assets/zakat-ui.js','utf8').includes('./metal-prices.js?v='+version));
+ assert.ok(readFileSync('dist/assets/'+version+'/zakat-ui.js','utf8').includes('./metal-prices.js'));
 
  assert.ok(zakat.includes('id="zakat-currency"'));
  assert.ok(zakat.includes('<option value="PKR">'));
@@ -63,8 +63,7 @@ test('generated static catalogue, canonical URLs, assets, links and sitemap',()=
  assert.ok(zakat.includes('name="nisabInput" required'));
  assert.ok(!zakat.includes('value="5000"'));
  assert.ok(zakat.includes('id="zakat-results" aria-live="polite"'));
- assert.ok(existsSync('dist/assets/zakat.js'));
- assert.ok(existsSync('dist/assets/zakat-ui.js'));
+ for(const file of ['client.js','theme.js','styles.css','zakat.js','zakat-ui.js','metal-prices.js','catalog.js','engine.js','safepaste.js'])assert.ok(existsSync('dist/assets/'+version+'/'+file));
  assert.ok(existsSync('dist/404.html'));assert.ok(sitemap.includes('https://duocalc.com/percentage-calculator'));
  assert.ok(sitemap.includes('https://duocalc.com/calculator'));assert.ok(readFileSync('dist/robots.txt','utf8').includes('https://duocalc.com/sitemap.xml'));
 });
