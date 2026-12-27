@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { tools } from '../v2/catalog.js';
+test('generated static catalogue, canonical URLs, assets, links and sitemap',()=>{
+ execFileSync(process.execPath,['scripts/build.js']);
+ const files=readdirSync('dist',{recursive:true}).filter(x=>x.endsWith('.html'));
+ assert.equal(files.length,143);
+ const sitemap=readFileSync('dist/sitemap.xml','utf8');
+ const urls=Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1]);
+ assert.equal(urls.length,new Set(urls).size);
+ const titles=new Set();
+ for(const file of files){
+  const html=readFileSync('dist/'+file,'utf8');
+  assert.equal((html.match(/<h1(?:\s|>)/g)||[]).length,1,file);
+  const path=file==='index.html'?'/':'/'+file.slice(0,-5);
+  assert.ok(html.includes('rel="canonical" href="https://duocalc.com'+path+'"'),file);
+  assert.ok(html.includes('property="og:url" content="https://duocalc.com'+path+'"'),file);
+  const title=html.match(/<title>(.*?)<\/title>/)[1];assert.ok(!titles.has(title),title);titles.add(title);
+  assert.equal(urls.includes('https://duocalc.com'+path),!html.includes('content="noindex, follow"'),file);
+  for(const match of html.matchAll(/(?:href|src)="(\/[^"#?]*)"/g)){
+   const target=match[1];const dest=target==='/'?'dist/index.html':'dist'+target;
+   assert.ok(existsSync(dest)||existsSync(dest+'.html'),file+' broken link '+target);
+  }
+  for(const match of html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g))JSON.parse(match[1]);
+ }
+ for(const t of tools)assert.ok(existsSync('dist/'+t.slug+'.html'));
+ assert.ok(existsSync('dist/404.html'));assert.ok(sitemap.includes('https://duocalc.com/percentage-calculator'));
+ assert.ok(sitemap.includes('https://duocalc.com/calculator'));assert.ok(readFileSync('dist/robots.txt','utf8').includes('https://duocalc.com/sitemap.xml'));
+});

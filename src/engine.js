@@ -7,8 +7,9 @@ export function tokenize(expr){
     if(isD(c)||(c==='.'&&isD(expr[i+1]||''))){
       let num=c; i++;
       while(i<expr.length&&/[0-9_.]/.test(expr[i])) num+=expr[i++];
+      const exponent=expr.slice(i).match(/^[eE][+-]?\d+/); if(exponent){num+=exponent[0];i+=exponent[0].length;}
       num=num.replace(/_/g,'');
-      if(num===".") throw new Error("Invalid number");
+      if(!/^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(num)||!Number.isFinite(Number(num))) throw new Error("Invalid number");
       tokens.push({type:"number",value:parseFloat(num)});
       continue;
     }
@@ -26,7 +27,7 @@ export function tokenize(expr){
 
 export function toRPN(tokens,{angleMode}){
   const out=[], ops=[];
-  const prec={ "%":6,"!":6,"u-":5,"^":4,"*":3,"/":3,"+":2,"-":2 }, right={ "^":true,"u-":true };
+  const prec={ "%":7,"!":7,"u-":4,"^":5,"*":3,"/":3,"+":2,"-":2 }, right={ "^":true,"u-":true };
   const isF=id=>["sin","cos","tan","asin","acos","atan","ln","log","sqrt","cbrt","abs","exp","pow10","inv","neg"].includes(id);
   const isC=id=>["pi","e","ans"].includes(id);
   let prev="start";
@@ -54,9 +55,9 @@ export function toRPN(tokens,{angleMode}){
         while(ops.length&&ops[ops.length-1].value!=="("&&prec[ops[ops.length-1].value]>=prec[t.value]) out.push(ops.pop());
         ops.push({type:"op",value:t.value}); prev="postfix"; continue;
       }
-      if(t.value==="-"&&(prev==="start"||prev==="("||prev==="op"||prev==="func")){
+      if(t.value==="-"&&(prev==="start"||prev==="("||prev==="op"||prev==="ident")){
         const u={type:"op",value:"u-"};
-        while(ops.length&&ops[ops.length-1].value!=="("&&prec[ops[ops.length-1].value]>prec[u.value]) out.push(ops.pop());
+        // A prefix minus must not pop a preceding power operator.
         ops.push(u); prev="op"; continue;
       }
       const o1=t.value;

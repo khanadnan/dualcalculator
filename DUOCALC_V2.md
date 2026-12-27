@@ -1,0 +1,32 @@
+# DuoCalc V2
+
+## Build and preview
+Node 20+ is sufficient for the new static build; no new dependencies were added. Run `npm run build`, `npm test`, then `npm run preview` (port 4173). `npm run dev` builds and serves the output; rerun the build after editing source. Cloudflare Pages build command stays `npm run build`; output directory stays `dist`. No Vercel configuration is required for Pages. The old React files are retained as reference and no longer power the rendered site; `src/engine.js` and `src/safepaste.js` are reused.
+
+## Implementation
+- 126 calculator routes including the existing main and percentage routes; 124 specialised calculator definitions sharing one accessible form layout.
+- 9 categories, 143 generated HTML files (including 404), searchable directory, light/dark theme, keyboard-accessible controls, related tool links, contact/feature/about/privacy/disclaimer pages.
+- HTML is generated before any browser JavaScript. Each route receives a unique title, description, canonical and social metadata, visible content, and calculator pages receive WebApplication and breadcrumb structured data. The sitemap is generated from the same catalogue. Four generic marketplace-fee tools are intentionally noindexed until their seller-specific rules are enhanced; 138 indexable URLs are listed.
+- Cloudflare clean URLs map to .html files; root 404.html prevents SPA fallback from turning nonexistent pages into 200 responses. Preview headers discourage indexing. Static assets have a short cache TTL because filenames are not fingerprinted.
+- No ads or live feeds were added. Search ranking and performance scores are not guaranteed.
+
+## Sources & assumptions (reviewed 27 December 2026)
+- UK PAYE and category A NI, 2026/27: https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027 ; https://www.gov.uk/income-tax-rates
+- Student loans, 2026/27: https://www.gov.uk/guidance/special-rules-for-student-loans
+- VAT: https://www.gov.uk/vat-rates
+- Residential SDLT England and Northern Ireland: https://www.gov.uk/stamp-duty-land-tax/residential-property-rates ; https://www.gov.uk/guidance/stamp-duty-land-tax-buying-an-additional-residential-property
+- Zakat: https://nzf.org.uk/nisab/ — user supplies verified current nisab and prices; both common metal weight conventions supported. No automated rulings or live price claims.
+- Pregnancy: https://www.nhs.uk/pregnancy/finding-out/due-date-calculator/
+- Adult BMI formula: https://www.nhs.uk/health-assessment-tools/calculate-your-body-mass-index/calculate-bmi-for-adults
+
+Salary is an annualised approximation, not payroll software; pension deductions, salary sacrifice, special tax codes and multiple jobs are not modelled. Marketplace rates, currency, import duties and religious payment unit amounts are manual; no assumed live prices. Advanced inheritance, self-employed tax, UCAS tariff, and personalised diet/weight-target tools were not implemented; these require further specialist validation or are outside safe scope. Privacy notice needs operator review against actual analytics, retention and contact arrangements before merging. GitHub issues is the provisional public feedback route.
+
+## Release checklist
+1. Keep main untouched until preview passes.
+2. Confirm Cloudflare installs/builds successfully and direct clean URLs work, including sitemap and 404.
+3. Check representative forms, calculator keypad, theme, search, accessibility, responsive layout and performance in a real browser. Test analytics if enabled.
+4. Review rates and privacy/contact details, and confirm user-declared vs Google-selected canonicals.
+5. Merge independently after approval, then inspect live URLs and sitemap in Search Console. Update UK tax rules annually before using a later year's label.
+
+## Tests
+`npm test` covers each specialised tool's default example, invalid required fields, formula boundaries, UK tax rates, Zakat thresholds, VAT reversal, calendar dates and engine precedence, plus static route metadata, schema JSON, sitemap and internal links. Browser-level layout and interaction verification needs a working browser.
