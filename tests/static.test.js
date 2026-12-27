@@ -26,6 +26,17 @@ test('generated static catalogue, canonical URLs, assets, links and sitemap',()=
   for(const match of html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g))JSON.parse(match[1]);
  }
  for(const t of tools)assert.ok(existsSync('dist/'+t.slug+'.html'));
+ const zakat=readFileSync('dist/zakat-calculator.html','utf8');
+ assert.ok(zakat.includes('id="zakat-form"'));
+ assert.ok(zakat.includes('id="zakat-currency"'));
+ assert.ok(zakat.includes('<option value="PKR">'));
+ assert.ok(zakat.includes('<option value="gold">'));
+ assert.ok(zakat.includes('name="nisabInput" required'));
+ assert.ok(!zakat.includes('value="5000"'));
+ assert.ok(zakat.includes('id="zakat-results" aria-live="polite"'));
+ assert.ok(existsSync('dist/assets/zakat.js'));
+ assert.ok(existsSync('dist/assets/zakat-ui.js'));
  assert.ok(existsSync('dist/404.html'));assert.ok(sitemap.includes('https://duocalc.com/percentage-calculator'));
  assert.ok(sitemap.includes('https://duocalc.com/calculator'));assert.ok(readFileSync('dist/robots.txt','utf8').includes('https://duocalc.com/sitemap.xml'));
 });
+

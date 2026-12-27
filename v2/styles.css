@@ -9,3 +9,37 @@ footer{border-top:1px solid var(--line);background:var(--surface);margin-top:60p
 @media(max-width:900px){.tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:1fr .6fr}.hero-art{padding:16px}.workbench{grid-template-columns:1fr}.result-panel{margin:0}.hero h1{font-size:clamp(2.7rem,7vw,4.3rem)}}
 @media(max-width:620px){.wrap{width:calc(100% - 28px)}.nav{gap:10px;flex-wrap:wrap;padding:12px 0;min-height:0}.nav nav{order:3;flex-basis:100%;margin:0;justify-content:space-between;gap:10px}.brand{font-size:1.25rem}.hero{margin-top:18px;grid-template-columns:1fr;padding:25px 20px;border-radius:22px}.hero-art{display:none}.hero p{font-size:1rem;margin-top:15px}.hero-search{margin-top:20px}.hero-search button{padding:8px 12px}.tool-grid,.category-grid{grid-template-columns:1fr}.tool-card{min-height:0;padding:16px}.section{margin:32px 0}.section-head{align-items:flex-start;flex-direction:column;gap:5px}.category-grid{gap:8px}.page-intro{margin:25px 0 20px}.panel,.result-panel{border-radius:18px}.footer-grid{grid-template-columns:1fr 1fr}.footer-grid>div:first-child{grid-column:1/-1}.key{padding:12px 2px}.hero-note{font-size:.78rem}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
+
+/* Zakat: a compact, guided form with optional advanced assets. */
+.zakat-workbench{grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:24px}
+.zakat-form{padding:clamp(18px,3vw,30px)}
+.zakat-currency{padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--surface2)}
+.zakat-currency label,.zakat-field label{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:.92rem;font-weight:700}
+.zakat-currency select,.zakat-field select,.zakat-field input{width:100%;min-width:0;padding:12px 13px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--ink);margin-top:6px}
+.zakat-currency select{background:var(--surface)}
+.zakat-currency p,.zakat-help,.zakat-field small,.zakat-extra p{font-size:.83rem;line-height:1.5;color:var(--muted);margin-top:7px}
+.zakat-section{min-width:0;margin:24px 0 0;padding:0 0 22px;border:0;border-bottom:1px solid var(--line)}
+.zakat-section legend{width:100%;display:flex;align-items:center;gap:9px;padding:0;font-size:1.19rem;font-weight:750;letter-spacing:-.025em}
+.zakat-step{display:grid;place-items:center;width:29px;height:29px;flex:none;border-radius:50%;background:var(--surface2);color:var(--accent);font-size:.85rem;letter-spacing:0}
+.zakat-section>p{margin-top:8px;font-size:.9rem}
+.zakat-field{margin-top:15px;min-width:0}
+.zakat-unit{font-size:.75rem;color:var(--muted);font-weight:650;flex:none}
+.zakat-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.zakat-extra{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px}
+.zakat-extra summary{font-weight:700;color:var(--accent);cursor:pointer;font-size:.92rem}
+.zakat-help a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+#zakat-error{color:#b63d35;font-weight:650;margin-top:12px}
+:root[data-theme=dark] #zakat-error{color:#ffaaa3}
+#zakat-error:empty{display:none}
+.zakat-form .actions{margin-top:18px}
+.zakat-form .primary{flex:1}
+.zakat-result{position:sticky;top:20px}
+.zakat-rate{display:flex;align-items:center;gap:12px;border-top:1px solid #ffffff30;margin-top:18px;padding-top:18px}
+.zakat-rate strong{font-size:1.65rem;color:#b7e7cb;white-space:nowrap}
+.zakat-rate span,.zakat-result-note{font-size:.84rem;line-height:1.5}
+.zakat-result-note{margin-top:16px}
+.zakat-result button:disabled{opacity:.55;cursor:not-allowed}
+#zakat-result-title:focus-visible{outline:2px solid #b7e7cb;outline-offset:5px}
+@media(max-width:900px){.zakat-workbench{grid-template-columns:1fr}.zakat-result{position:static}}
+@media(max-width:480px){.zakat-two{grid-template-columns:1fr;gap:0}.zakat-section legend{font-size:1.08rem}.zakat-form .actions .primary{flex-basis:100%}}
