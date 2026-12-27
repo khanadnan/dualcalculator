@@ -1,4 +1,4 @@
-import {formatZakatMoney,zakatEstimate,nisabWeights} from './zakat.js';
+import {formatZakatMoney,zakatEstimate,nisabWeights,calculateNisab} from './zakat.js';
 import {fetchMetalPrices,convertMetalPrice,metalValue} from './metal-prices.js';
 export function initZakat(form){
   const $=id=>document.getElementById(id), result=$('zakat-results'), error=$('zakat-error'),
@@ -46,10 +46,10 @@ export function initZakat(form){
     const custom=method.value==='custom',manual=custom||nisabSource.value==='manual',m=method.value.split('-')[0];
     setVisible($('nisab-source-field'),!custom);setVisible($('nisab-input-field'),manual);
     $('nisab-label').textContent=custom?'Current Nisab amount':'Current pure '+m+' price per gram';
-    $('nisab-help').textContent=custom?'Enter a confirmed threshold in your currency.':'We multiply the price by '+nisabWeights[method]+' g.';
+    $('nisab-help').textContent=custom?'Enter a confirmed threshold in your currency.':'We multiply the price by '+nisabWeights[method.value]+' g.';
     if(custom){$('nisab-preview').textContent='';return;}
     const q=manual?null:quote(m),price=manual?Number(threshold.value):q?.perGram;
-    $('nisab-preview').textContent=price>0?'Estimated Nisab: '+money(price*nisabWeights[method])+(q?' · '+quoteText(q):' · Your entered price'):manual?'Enter the current local price per gram.':'Latest '+m+' price unavailable. Choose your own price per gram or enter a confirmed Nisab.';
+    try{$('nisab-preview').textContent=price>0?'Estimated Nisab: '+money(calculateNisab(method.value,price))+(q?' · '+quoteText(q):' · Your entered price'):manual?'Enter the current local price per gram.':'Latest '+m+' price unavailable. Choose your own price per gram or enter a confirmed Nisab.'}catch{$('nisab-preview').textContent='Enter a valid price per gram.'}
   }
   function labels(){
     form.querySelectorAll('[data-currency]').forEach(span=>span.textContent=currency.value);
@@ -72,7 +72,7 @@ export function initZakat(form){
     if(fetching)return;
     fetching=true;renderBoard();
     try{let storage;try{storage=localStorage}catch{}market=await fetchMetalPrices({storage})}catch{market=null}
-    finally{fetching=false;renderBoard();invalidate()}
+    finally{fetching=false;renderBoard();if(last&&(Object.values(last.metals).some(h=>h.source.startsWith('Market quote'))||last.nisabSource.startsWith('Market quote')))invalidate()}
   }
   function row(label,value,main=false){
     const line=document.createElement('div');line.className='result-row'+(main?' main-result':'');

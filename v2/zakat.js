@@ -22,11 +22,16 @@ function amount(value,label,required=false){
   if(!Number.isFinite(n)||n<0||(required&&n===0))throw Error('Enter a valid '+label+'.');
   return n;
 }
+export function calculateNisab(method,input){
+  if(method!=='custom'&&!Object.hasOwn(nisabWeights,method))throw Error('Choose a Nisab method.');
+  const threshold=amount(input,method==='custom'?'your Nisab amount':'the current price per gram',true);
+  const value=threshold*(method==='custom'?1:nisabWeights[method]);
+  if(!Number.isFinite(value))throw Error('Nisab is outside the supported range.');
+  return value;
+}
 export function zakatEstimate({cash='',gold='',silver='',investments='',business='',debts='',nisabInput='',method='custom',currency='GBP'}={}){
   if(!Object.hasOwn(currencies,currency))throw Error('Choose a supported currency.');
-  if(method!=='custom'&&!Object.hasOwn(nisabWeights,method))throw Error('Choose a Nisab method.');
-  const threshold=amount(nisabInput,method==='custom'?'your Nisab amount':'the current price per gram',true);
-  const nisab=threshold*(method==='custom'?1:nisabWeights[method]);
+  const nisab=calculateNisab(method,nisabInput);
   const assets=amount(cash,'cash and savings')+amount(gold,'gold value')+amount(silver,'silver value')+amount(investments,'investment value')+amount(business,'business assets');
   const liabilities=amount(debts,'eligible debts');
   const net=Math.max(0,assets-liabilities);

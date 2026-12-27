@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {TROY_GRAMS,parseMetalQuote,parseFx,convertMetalPrice,metalValue,fetchMetalPrices} from '../v2/metal-prices.js';
-import {zakatEstimate} from '../v2/zakat.js';
+import {zakatEstimate,calculateNisab} from '../v2/zakat.js';
 const now=Date.parse('2026-12-27T12:00:00Z');
 const quote=(symbol,price,at=now)=>({symbol,currency:'USD',price,updatedAt:new Date(at).toISOString()});
 const fx={result:'success',base_code:'USD',time_last_update_unix:now/1000,rates:{GBP:.8,PKR:280,EUR:.9}};
@@ -30,6 +30,14 @@ test('weight and price calculate purity-adjusted values and Zakat without double
  assert.equal(result.assets,9925);assert.equal(result.due,248.125);
  assert.equal(zakatEstimate({gold:8000,method:'gold-alt',nisabInput:90}).nisab,7650);
  for(const p of [0,-1,101,''])assert.throws(()=>metalValue(100,p,80));
+});
+test('Nisab preview uses the same threshold computation as final Zakat',()=>{
+ for(const [method,weight] of [['gold',87.48],['silver',612.36],['gold-alt',85],['silver-alt',595]]){
+  const threshold=calculateNisab(method,80);
+  assert.equal(threshold,weight*80);
+  assert.equal(zakatEstimate({cash:100000,method,nisabInput:80}).nisab,threshold);
+ }
+ assert.throws(()=>calculateNisab('invalid',5));
 });
 test('provider integration handles partial outage and does not request asset amounts',async()=>{
  const seen=[];
