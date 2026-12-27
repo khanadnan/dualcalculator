@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {tools,calculate,incomeTax,ni,student} from '../v2/catalog.js';
+import {evaluateExpression} from '../src/engine.js';
+import {normalizeMathText} from '../src/safepaste.js';
+const find=s=>tools.find(t=>t.slug===s);
+const run=(s,values)=>calculate(find(s),values)[0].value;
+const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-8*Math.max(1,Math.abs(b)),a+' != '+b);
+for(const t of tools)test(t.slug,()=>{const result=calculate(t,t.fields.map(f=>f.value));assert.ok(result.length);const v=result[0].value;if(t.expected!==null){if(typeof v==='number')close(v,t.expected);else assert.equal(v,t.expected)}else assert.ok(v!==undefined);assert.throws(()=>calculate(t,t.fields.map((f,j)=>j?'':'') ))});
+test('unique routes and nonempty metadata',()=>{assert.equal(new Set(tools.map(t=>t.slug)).size,tools.length);assert.equal(new Set(tools.map(t=>t.title)).size,tools.length);for(const t of tools){assert.ok(t.description&&t.example&&t.formula&&t.category);assert.ok(t.fields.length>0)}});
+test('percentage calculations and zero division',()=>{close(run('percentage-calculator',[25,200,'of']),50);close(run('percentage-calculator',[25,200,'share']),12.5);close(run('percentage-calculator',[25,20,'whole']),125);assert.throws(()=>run('percentage-calculator',[1,0,'share']));close(run('percentage-increase-calculator',[50,75]),50);close(run('percentage-decrease-calculator',[100,70]),30)});
+test('salary bands and NI boundaries',()=>{close(incomeTax(12570,'rUK'),0);close(incomeTax(50270,'rUK'),7540);close(incomeTax(125140,'rUK'),42516);close(incomeTax(16537,'scotland'),753.73);close(ni(12570),0);close(ni(50270),3016);close(ni(60270),3216);close(student(29385,'2'),0);close(student(40000,'2'),955.35);close(run('uk-salary-calculator',[40000,'rUK','none','no']),32319.6)});
+test('Zakat and VAT boundary cases',()=>{close(run('zakat-calculator',[499,0,0,0,0,0,500]),0);close(run('zakat-calculator',[500,0,0,0,0,0,500]),12.5);close(run('gold-zakat-calculator',[100,50,80,'87.48']),0);close(run('vat-calculator',[120,'20','remove']),120);close(calculate(find('vat-calculator'),[120,'20','remove'])[2].value,100)});
+test('calendar edge cases',()=>{close(run('age-calculator',['2000-12-31','2026-12-30']),25);close(run('date-difference-calculator',['2024-02-28','2024-03-01']),2);assert.throws(()=>run('age-calculator',['2026-02-30','2026-03-01']));close(run('working-days-calculator',['2026-01-03','2026-01-04']),0)});
+test('math engine precedence, scientific notation, roots, paste',()=>{const E=s=>evaluateExpression(s,{angleMode:'DEG',ansValue:4});for(const [s,v] of [['2+3*4',14],['sqrt(81)',9],['sin(30)',.5],['cbrt(27)',3],['5!',120],['2^3^2',512],['-2^2',-4],['2^-3',.125],['1e-3*2',.002],['ans+1',5],['200*10%',20],[normalizeMathText('√9 × 3 − 2'),7]])close(E(s),v);assert.throws(()=>E('1/0'));assert.throws(()=>E('1.2.3'));assert.throws(()=>E('1+'));});

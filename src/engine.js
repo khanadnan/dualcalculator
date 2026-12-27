@@ -7,8 +7,9 @@ export function tokenize(expr){
     if(isD(c)||(c==='.'&&isD(expr[i+1]||''))){
       let num=c; i++;
       while(i<expr.length&&/[0-9_.]/.test(expr[i])) num+=expr[i++];
+      const exponent=expr.slice(i).match(/^[eE][+-]?\d+/); if(exponent){num+=exponent[0];i+=exponent[0].length;}
       num=num.replace(/_/g,'');
-      if(num===".") throw new Error("Invalid number");
+      if(!/^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(num)||!Number.isFinite(Number(num))) throw new Error("Invalid number");
       tokens.push({type:"number",value:parseFloat(num)});
       continue;
     }
@@ -24,48 +25,49 @@ export function tokenize(expr){
   return tokens;
 }
 
-export function toRPN(tokens,{angleMode}){
-  const out=[], ops=[];
-  const prec={ "%":6,"!":6,"u-":5,"^":4,"*":3,"/":3,"+":2,"-":2 }, right={ "^":true,"u-":true };
+export function toRPN(tokens,{angleMode}={}){
+  const out=[],ops=[];
+  const prec={"u-":4,"^":5,"*":3,"/":3,"+":2,"-":2},right={"^":true};
   const isF=id=>["sin","cos","tan","asin","acos","atan","ln","log","sqrt","cbrt","abs","exp","pow10","inv","neg"].includes(id);
   const isC=id=>["pi","e","ans"].includes(id);
-  let prev="start";
-  for(const t of tokens){
-    if(t.type==="number"){ out.push(t); prev="number"; continue; }
+  let needOperand=true,postfix=false;
+  for(let i=0;i<tokens.length;i++){
+    const t=tokens[i],v=t.value;
+    if(t.type==="number"||t.type==="ident"&&isC(v)){
+      if(!needOperand)throw Error("Enter an operator between values.");
+      out.push(t.type==="number"?t:{type:"const",value:v});needOperand=false;postfix=false;continue;
+    }
     if(t.type==="ident"){
-      if(isF(t.value)){ ops.push({type:"func",value:t.value}); prev="ident"; continue; }
-      if(isC(t.value)){ out.push({type:"const",value:t.value}); prev="const"; continue; }
-      throw new Error("Unknown id "+t.value);
+      if(!isF(v))throw Error("Unknown function "+v);
+      if(!needOperand||tokens[i+1]?.value!=="(")throw Error("Use function parentheses, for example sin(30).");
+      ops.push({type:"func",value:v});continue;
     }
-    if(t.type==="op"){
-      if(t.value==="("){ ops.push(t); prev="("; continue; }
-      if(t.value===")"){
-        let found=false;
-        while(ops.length){
-          const top=ops.pop();
-          if(top.value==="("){ found=true; if(ops.length&&ops[ops.length-1].type==="func") out.push(ops.pop()); break; }
-          out.push(top);
-        }
-        if(!found) throw new Error("Mismatched ()");
-        prev=")"; continue;
-      }
-      if(t.value==="!"||t.value==="%"){
-        if(!(prev==="number"||prev==="const"||prev===")")) throw new Error("Postfix position");
-        while(ops.length&&ops[ops.length-1].value!=="("&&prec[ops[ops.length-1].value]>=prec[t.value]) out.push(ops.pop());
-        ops.push({type:"op",value:t.value}); prev="postfix"; continue;
-      }
-      if(t.value==="-"&&(prev==="start"||prev==="("||prev==="op"||prev==="func")){
-        const u={type:"op",value:"u-"};
-        while(ops.length&&ops[ops.length-1].value!=="("&&prec[ops[ops.length-1].value]>prec[u.value]) out.push(ops.pop());
-        ops.push(u); prev="op"; continue;
-      }
-      const o1=t.value;
-      while(ops.length&&ops[ops.length-1].value!=="("&&((right[o1]&&prec[o1]<prec[ops[ops.length-1].value])||(!right[o1]&&prec[o1]<=prec[ops[ops.length-1].value]))) out.push(ops.pop());
-      ops.push({type:"op",value:o1}); prev="op"; continue;
+    if(t.type!=="op")throw Error("Invalid expression.");
+    if(v==="("){
+      if(!needOperand)throw Error("Enter an operator before parentheses.");
+      ops.push(t);continue;
     }
-    throw new Error("Bad token");
+    if(v===")"){
+      if(needOperand)throw Error("Enter a value before the closing parenthesis.");
+      let found=false;
+      while(ops.length){const top=ops.pop();if(top.value==="("){found=true;if(ops.at(-1)?.type==="func")out.push(ops.pop());break;}out.push(top)}
+      if(!found)throw Error("Mismatched parentheses.");
+      postfix=false;continue;
+    }
+    if(v==="!"||v==="%"){
+      if(needOperand||postfix)throw Error("Enter a value before the postfix operator.");
+      out.push(t);postfix=true;continue;
+    }
+    if(needOperand){
+      if(v==="-"){ops.push({type:"op",value:"u-"});continue;}
+      if(v==="+")continue;
+      throw Error("Enter a value before the operator.");
+    }
+    while(ops.length&&ops.at(-1).value!=="("&&((right[v]&&prec[v]<prec[ops.at(-1).value])||(!right[v]&&prec[v]<=prec[ops.at(-1).value])))out.push(ops.pop());
+    ops.push(t);needOperand=true;postfix=false;
   }
-  while(ops.length){ const top=ops.pop(); if(top.value==="(") throw new Error("Mismatched ()"); out.push(top); }
+  if(needOperand)throw Error("Complete the expression.");
+  while(ops.length){const top=ops.pop();if(top.value==="("||top.type==="func")throw Error("Mismatched parentheses.");out.push(top)}
   return out;
 }
 
@@ -78,9 +80,9 @@ export function evalRPN(rpn,{angleMode,ansValue}){
     if(t.type==="func"){
       const a=pop(); let v;
       switch(t.value){
-        case "sin": v=Math.sin(toR(a)); break;
-        case "cos": v=Math.cos(toR(a)); break;
-        case "tan": v=Math.tan(toR(a)); break;
+        case "sin": {const q=angleMode==="DEG"?a/90:a/(Math.PI/2);v=Number.isInteger(q)&&Math.abs(q)<1e14?[0,1,0,-1][(q%4+4)%4]:Math.sin(toR(a));break;}
+        case "cos": {const q=angleMode==="DEG"?a/90:a/(Math.PI/2);v=Number.isInteger(q)&&Math.abs(q)<1e14?[1,0,-1,0][(q%4+4)%4]:Math.cos(toR(a));break;}
+        case "tan": {const q=angleMode==="DEG"?a/90:a/(Math.PI/2);if(Number.isInteger(q)&&Math.abs(q)<1e14){if(Math.abs(q%2)===1)throw Error("Tangent is undefined at this angle.");v=0;}else v=Math.tan(toR(a));break;}
         case "asin": v=fromR(Math.asin(a)); break;
         case "acos": v=fromR(Math.acos(a)); break;
         case "atan": v=fromR(Math.atan(a)); break;
@@ -116,10 +118,11 @@ export function evalRPN(rpn,{angleMode,ansValue}){
 export const evaluateExpression=(expr,opts)=>evalRPN(toRPN(tokenize(expr),opts),opts);
 export function formatNumber(x){
   if(typeof x!=="number"||!isFinite(x)) return "Error";
-  if(Math.abs(x)<1e-12) x=0;
+  if(Object.is(x,-0)) x=0;
   const abs=Math.abs(x);
   if((abs>=1e12||(abs>0&&abs<1e-9))&&abs!==0) return x.toExponential(10).replace(/\.0+e/,"e").replace(/e\+?/,"e");
   let s=x.toPrecision(12);
   if(s.includes("e")) return s.replace(/\.0+e/,"e").replace(/e\+?/,"e");
   return String(parseFloat(s));
 }
+
