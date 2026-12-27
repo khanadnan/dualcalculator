@@ -142,3 +142,24 @@ test('all 126 calculator routes have unique, readable SEO content and valid disc
  assert.equal(questions.size,135);
  assert.equal(answers.size,135);
 });
+
+test('public build contains no personal repository, contact identifiers, local paths or footer sitemap links',()=>{
+ const files=readdirSync('dist',{recursive:true}).filter(f=>/\.(html|js|css|svg|xml|txt|json)$/i.test(f));
+ const forbidden=[
+  /github\.com\/(?:khanadnan|[^/"']+\/dualcalculator)(?:[/"'?#]|$)/i,
+  /\b(?:khanadnan|k575)\b/i,
+  /(?:mailto:|[\w.+-]+@(?:gmail|hotmail|outlook|yahoo|icloud)\.com)/i,
+  /(?:[A-Z]:[\\/]Users[\\/]|\/Users\/|\/home\/|\/workspace\/scratch\/)/i
+ ];
+ for(const file of files){
+  const content=readFileSync('dist/'+file,'utf8');
+  for(const pattern of forbidden)assert.ok(!pattern.test(content),file+' contains private identity/contact information');
+  if(file.endsWith('.html'))assert.ok(!/<footer>[\s\S]*?href="\/sitemap\.xml"/i.test(content),file+' exposes the XML sitemap in the footer');
+ }
+ const contact=readFileSync('dist/contact.html','utf8');
+ assert.ok(contact.includes('A dedicated DuoCalc support channel is not yet available.'));
+ assert.ok(!contact.includes('GitHub'));
+ assert.ok(!contact.includes('<form'));
+ assert.ok(readFileSync('dist/robots.txt','utf8').includes('Sitemap: https://duocalc.com/sitemap.xml'));
+ assert.equal((readFileSync('dist/sitemap.xml','utf8').match(/<loc>/g)||[]).length,142);
+});
