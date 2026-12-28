@@ -163,3 +163,16 @@ test('public build contains no personal repository, contact identifiers, local p
  assert.ok(readFileSync('dist/robots.txt','utf8').includes('Sitemap: https://duocalc.com/sitemap.xml'));
  assert.equal((readFileSync('dist/sitemap.xml','utf8').match(/<loc>/g)||[]).length,142);
 });
+
+test('AdSense ownership verification is available without loading advertising scripts',()=>{
+ const files=readdirSync('dist',{recursive:true}).filter(f=>f.endsWith('.html'));
+ const meta='<meta name="google-adsense-account" content="ca-pub-5293493755134161">';
+ assert.equal(files.length,143);
+ for(const file of files){
+  const html=readFileSync('dist/'+file,'utf8');
+  const head=html.split('</head>')[0];
+  assert.equal(head.split(meta).length-1,file==='404.html'?0:1,file);
+  assert.ok(!html.includes('pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'),file+' loads ads before consent setup');
+ }
+ assert.equal(readFileSync('dist/ads.txt','utf8'),'google.com, pub-5293493755134161, DIRECT, f08c47fec0942fa0\n');
+});
