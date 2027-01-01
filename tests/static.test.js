@@ -291,3 +291,49 @@ test('graphical flag pickers are connected to all eight monetary Islamic tools a
  assert.ok(existsSync('dist/assets/'+version+'/flag-art.js'));
  assert.ok(existsSync('dist/flag-art-license.txt'));
 });
+
+test('colourful design applies category and tool icons to every calculator and catalogue card',()=>{
+ const all=[{slug:'calculator',category:'Math'},{slug:'scientific-calculator',category:'Math'},...tools];
+ const cat=c=>c.toLowerCase().replace(/ & /g,'-').replaceAll(' ','-');
+ for(const t of all){
+  const html=readFileSync('dist/'+t.slug+'.html','utf8');
+  assert.ok(html.includes('<main id="content" class="wrap" data-category="'+cat(t.category)+'">'),t.slug);
+  assert.match(html,/class="intro-title"><span class="tile-icon" aria-hidden="true"><svg[^>]*aria-hidden="true" focusable="false"/,t.slug);
+ }
+ for(const category of Object.keys(categoryContent)){
+  const slug=cat(category);
+  const html=readFileSync('dist/category/'+slug+'.html','utf8');
+  assert.ok(html.includes('class="wrap" data-category="'+slug+'"'),category);
+  for(const page of ['index','calculators','features']){
+   assert.ok(readFileSync('dist/'+page+'.html','utf8').includes('class="category-card" data-category="'+slug+'"'),page+' '+category);
+  }
+ }
+ const directory=readFileSync('dist/calculators.html','utf8');
+ assert.equal((directory.match(/class="tool-card" data-category=/g)||[]).length,126);
+ const version=directory.match(/src="\/assets\/([a-f0-9]{12})\/client\.js"/)[1];
+ const css=readFileSync('dist/assets/'+version+'/styles.css','utf8');
+ assert.match(css,/@media\(forced-colors:active\)/);
+ assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);
+ // Check actual palette tokens against both ends of the icon gradients,
+ // category card background, primary button and result panel backgrounds.
+ const lum=hex=>{
+  const [r,g,b]=hex.match(/[a-f0-9]{2}/gi).map(x=>parseInt(x,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+  return .2126*r+.7152*g+.0722*b;
+ };
+ const contrast=(a,b)=>(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);
+ const token=(block,name)=>block.match(new RegExp('--'+name+':(#[a-f0-9]{6})'))?.[1];
+ for(const category of Object.keys(categoryContent)){
+  const slug=cat(category);
+  const light=css.match(new RegExp('(?:^|\\n)\\[data-category="'+slug+'"\\]\\{([^}]+)\\}'))[1];
+  const dark=css.match(new RegExp(':root\\[data-theme=dark\\] \\[data-category="'+slug+'"\\]\\{([^}]+)\\}'))[1];
+  for(const surface of ['tile-start','tile-end'])assert.ok(contrast('#ffffff',token(light,surface))>=4.5,slug+' icon '+surface);
+  assert.ok(contrast('#ffffff',token(light,'accent'))>=4.5,slug+' light button');
+  assert.ok(contrast('#101827',token(dark,'accent'))>=4.5,slug+' dark button');
+  assert.ok(contrast(token(light,'accent'),token(light,'category-halo'))>=4.5,slug+' light category link');
+  assert.ok(contrast(token(dark,'accent'),token(dark,'category-halo'))>=4.5,slug+' dark category link');
+  assert.ok(contrast(token(light,'accent2'),token(light,'category-deep'))>=4.5,slug+' result');
+  assert.ok(contrast('#e1e9f9',token(light,'category-deep'))>=4.5,slug+' result text');
+  assert.ok(contrast('#4c5d76',token(light,'category-halo'))>=4.5,slug+' card text light');
+  assert.ok(contrast('#b6c5de',token(dark,'category-halo'))>=4.5,slug+' card text dark');
+ }
+});
