@@ -71,3 +71,6 @@ if(calc){const {evaluateExpression,formatNumber}=await import('./engine.js');con
  $('#clear-history').onclick=()=>history.replaceChildren();$('#copy-math').onclick=async()=>{try{await navigator.clipboard.writeText(result.textContent||input.value);status.textContent='Copied.'}catch{status.textContent='Copy unavailable.'}};
 }
 
+
+const flagSelects=document.querySelectorAll("select[data-flag-picker]");
+if(flagSelects.length){const {enhanceFlagPicker}=await import("./flag-picker.js");flagSelects.forEach(enhanceFlagPicker)}
