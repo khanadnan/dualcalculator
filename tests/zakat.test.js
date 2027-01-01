@@ -8,7 +8,7 @@ test('Zakat currencies use the selected ISO code, not an exchange rate',()=>{
   assert.equal(result.currency,currency);
   assert.ok(formatZakatMoney(result.due,currency).includes(currency),currency);
  }
- assert.equal(Object.keys(currencies).length,26);
+ assert.equal(Object.keys(currencies).length,156);
  assert.throws(()=>formatZakatMoney(250,'INVALID'));
  assert.equal(formatZakatMoney(0.1234,'KWD').split('.').at(-1),'123');
 });

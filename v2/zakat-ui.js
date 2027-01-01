@@ -1,10 +1,12 @@
 import {formatZakatMoney,zakatEstimate,nisabWeights,calculateNisab} from './zakat.js';
+import {createFormValidation} from './form-validation.js';
 import {fetchMetalPrices,convertMetalPrice,metalValue,TOLA_GRAMS,weightToGrams,priceToGram} from './metal-prices.js';
 export function initZakat(form){
   const $=id=>document.getElementById(id), result=$('zakat-results'), error=$('zakat-error'),
     status=$('zakat-copy-status'), copy=$('zakat-copy'), currency=form.elements.currency,
     method=form.elements.method, threshold=form.elements.nisabInput, nisabSource=form.elements.nisabSource,
     refresh=$('metal-refresh'), holdings=[...form.querySelectorAll('[data-metal]')];
+  const validator=createFormValidation(form);
   const metals=holdings.map(block=>block.dataset.metal), nisabUnit=form.elements.nisabUnit;
   const weightText=n=>n.toLocaleString('en-GB',{maximumFractionDigits:4});
   let last=null, market=null, fetching=false;
@@ -40,6 +42,9 @@ export function initZakat(form){
       setVisible(block.querySelector('[data-mode="weight"]'),w);
       setVisible(block.querySelector('[data-custom-purity]'),w&&e[m+'Purity'].value==='custom');
       setVisible(block.querySelector('[data-manual-price]'),w&&e[m+'PriceSource'].value==='manual');
+      const hasWeight=w&&Number(e[m+'Grams'].value)>0;
+      e[m+'CustomPurity'].required=hasWeight&&e[m+'Purity'].value==='custom';
+      e[m+'Price'].required=hasWeight&&e[m+'PriceSource'].value==='manual';
       if(w){const out=$(m+'-holding-value'),equivalent=$(m+'-weight-equivalent');
         const weight=e[m+'Grams'].value,unit=e[m+'WeightUnit'].value;
         equivalent.textContent='1 tola = 11.6638 grams. Choose the unit of your weight.';
@@ -101,29 +106,30 @@ export function initZakat(form){
   }
   form.addEventListener('submit',e=>{
     e.preventDefault();invalidate();
-    const invalid=[...form.querySelectorAll('input')].find(input=>!input.disabled&&!input.validity.valid);
-    if(invalid){const section=invalid.closest('details');if(section)section.open=true;error.textContent=invalid.validationMessage;invalid.focus();return}
+    labels();
+    if(!validator.validate()){error.textContent='Check the highlighted fields.';return}
     try{
       const values=Object.fromEntries(new FormData(form)),metals={};
-      for(const block of holdings){const m=block.dataset.metal;metals[m]=holdingInput(block,true);values[m]=metals[m].value}
+      for(const block of holdings){const m=block.dataset.metal;try{metals[m]=holdingInput(block,true);values[m]=metals[m].value}catch(ex){validator.report(form.elements[m+'PriceSource'],ex.message);throw ex}}
       let origin=method.value==='custom'?'Your confirmed threshold':'Your entered price';
       if(method.value!=='custom'&&nisabSource.value==='market'){
         const q=quote(method.value.split('-')[0]);
-        if(!q)throw Error('Latest Nisab price unavailable. Choose your own price or enter a confirmed Nisab amount.');
+        if(!q){const message='Latest Nisab price unavailable. Choose your own price or enter a confirmed Nisab amount.';validator.report(nisabSource,message);throw Error(message)}
         values.nisabInput=q.perGram;origin=quoteText(q)+' · '+rateMoney(q.perGram)+'/g';
       }
       if(method.value!=='custom'&&nisabSource.value==='manual'){values.nisabInput=priceToGram(threshold.value,nisabUnit.value);origin+=' · '+rateMoney(Number(threshold.value))+(nisabUnit.value==='tola'?'/tola':'/g');}
       last={...zakatEstimate(values),metals,nisabSource:origin};render();if(matchMedia('(max-width:900px)').matches)$('zakat-result-title').focus()
     }catch(ex){error.textContent=ex.message;}
   });
-  form.addEventListener('input',()=>{invalidate();labels()});
-  method.addEventListener('change',()=>{threshold.value='';labels();invalidate()});
-  nisabSource.addEventListener('change',()=>{threshold.value='';labels();invalidate()});
+  form.addEventListener('input',e=>{invalidate();labels();validator.refresh(e.target)});
+  form.addEventListener('change',e=>{validator.refresh(e.target)});
+  method.addEventListener('change',()=>{threshold.value='';labels();validator.clear();invalidate()});
+  nisabSource.addEventListener('change',()=>{threshold.value='';labels();validator.clear();invalidate()});
   currency.addEventListener('change',()=>{
     threshold.value='';for(const block of holdings){const field=form.elements[block.dataset.metal+'Price'];field.value=''}
-    renderBoard();invalidate();$('currency-help').textContent='Currency changed to '+currency.value+'. Market prices convert automatically; check your entered asset values and re-enter manual prices and Nisab.'
+    renderBoard();validator.clear();invalidate();$('currency-help').textContent='Currency changed to '+currency.value+'. Market prices convert automatically; check your entered asset values and re-enter manual prices and Nisab.'
   });
-  form.addEventListener('reset',()=>setTimeout(()=>{form.querySelectorAll('details').forEach(d=>d.open=false);$('currency-help').textContent='All amounts must use your chosen currency. Market prices convert automatically; your entered amounts do not.';renderBoard();invalidate()},0));
+  form.addEventListener('reset',()=>setTimeout(()=>{form.querySelectorAll('details').forEach(d=>d.open=false);$('currency-help').textContent='All amounts must use your chosen currency. Market prices convert automatically; your entered amounts do not.';renderBoard();validator.clear();invalidate()},0));
   refresh.addEventListener('click',load);
   copy.addEventListener('click',async()=>{if(!last)return;try{await navigator.clipboard.writeText(result.innerText);status.textContent='Copied.'}catch{status.textContent='Copy unavailable; select and copy the result manually.'}});
   labels();invalidate();load();

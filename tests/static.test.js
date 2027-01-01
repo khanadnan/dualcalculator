@@ -229,3 +229,47 @@ test('all sitemap pages are discoverable within two crawlable links from homepag
  assert.deepEqual(paths.filter(path=>!reached.has(path)),[]);
  assert.equal(reached.size,142);
 });
+
+test('international Islamic and import pages expose destination selectors, flags, sources and local currency instructions',()=>{
+ for(const slug of ['zakat-calculator','gold-zakat-calculator','silver-zakat-calculator','zakat-on-savings-calculator','business-zakat-calculator','zakat-al-fitr-calculator','fidya-calculator','kaffarah-calculator']){
+  const html=readFileSync('dist/'+slug+'.html','utf8');
+  for(const [code,flag] of [['PKR','🇵🇰'],['USD','🇺🇸'],['AED','🇦🇪'],['AFN','🇦🇫'],['JPY','🇯🇵']])assert.ok(html.includes('value="'+code+'"')&&html.includes(flag+' '+code),slug);
+  assert.match(html,/Choose your currency/);
+ }
+ const html=readFileSync('dist/import-duty-calculator.html','utf8');
+ assert.ok(html.includes('🇦🇺 Australia — AUD'));
+ assert.ok(html.includes('🇸🇬 Singapore — SGD'));
+ assert.ok(html.includes('id="import-rate-source"'));
+ assert.ok(html.includes('id="import-tariff"'));
+ assert.ok(html.includes('illustrative example only'));
+ assert.ok(html.includes('12 Countries'));
+});
+
+test('every calculator form suppresses native popups and retains accessible labels and targeted help',()=>{
+ let forms=0;
+ for(const tool of tools){
+  const html=readFileSync('dist/'+tool.slug+'.html','utf8');
+  const form=html.match(/<form[^>]+id="(?:tool-form|zakat-form)"[^>]*>/);
+  assert.ok(form,tool.slug);assert.match(form[0],/\bnovalidate\b/,tool.slug);forms++;
+  if(form[0].includes('tool-form')){
+   for(let j=0;j<tool.fields.length;j++){
+    assert.ok(html.includes('for="field-'+j+'"'),tool.slug);
+    assert.ok(html.includes('id="field-'+j+'"'),tool.slug);
+   }
+   assert.ok(html.includes('id="error" class="form-feedback" role="alert"'),tool.slug);
+  }
+ }
+ assert.equal(forms,124);
+ const savings=readFileSync('dist/zakat-on-savings-calculator.html','utf8');
+ assert.match(savings,/id="field-2"[^>]*data-required-message="Enter your current Nisab threshold\."[^>]*value=""/);
+ assert.match(savings,/id="field-2-help"/);
+ assert.match(savings,/https:\/\/nzf\.org\.uk\/knowledge\/payment-of-zakat-deductible-liabilities\//);
+ assert.match(savings,/https:\/\/nzf\.org\.uk\/knowledge\/todays-nisab-rates\//);
+ assert.match(savings,/id="copy-result"[^>]*disabled/);
+ const specialist=readFileSync('dist/zakat-calculator.html','utf8');
+ assert.match(specialist,/id="help-debts"/);
+ assert.match(specialist,/id="zakat-error" class="form-feedback" role="alert"/);
+ const version=savings.match(/src="\/assets\/([a-f0-9]{12})\/client\.js"/)[1];
+ assert.ok(existsSync('dist/assets/'+version+'/form-validation.js'));
+ assert.ok(readFileSync('dist/assets/'+version+'/client.js','utf8').includes("import('./form-validation.js')"));
+});
