@@ -229,3 +229,18 @@ test('all sitemap pages are discoverable within two crawlable links from homepag
  assert.deepEqual(paths.filter(path=>!reached.has(path)),[]);
  assert.equal(reached.size,142);
 });
+
+test('international Islamic and import pages expose destination selectors, flags, sources and local currency instructions',()=>{
+ for(const slug of ['zakat-calculator','gold-zakat-calculator','silver-zakat-calculator','zakat-on-savings-calculator','business-zakat-calculator','zakat-al-fitr-calculator','fidya-calculator','kaffarah-calculator']){
+  const html=readFileSync('dist/'+slug+'.html','utf8');
+  for(const [code,flag] of [['PKR','🇵🇰'],['USD','🇺🇸'],['AED','🇦🇪'],['AFN','🇦🇫'],['JPY','🇯🇵']])assert.ok(html.includes('value="'+code+'"')&&html.includes(flag+' '+code),slug);
+  assert.match(html,/Choose your currency/);
+ }
+ const html=readFileSync('dist/import-duty-calculator.html','utf8');
+ assert.ok(html.includes('🇦🇺 Australia — AUD'));
+ assert.ok(html.includes('🇸🇬 Singapore — SGD'));
+ assert.ok(html.includes('id="import-rate-source"'));
+ assert.ok(html.includes('id="import-tariff"'));
+ assert.ok(html.includes('illustrative example only'));
+ assert.ok(html.includes('12 Countries'));
+});
