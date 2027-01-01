@@ -1,13 +1,13 @@
 import { mkdir, writeFile, cp, rm, readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { tools, categories, calculate, num, money, resultText } from '../v2/catalog.js';
-import { currencyOptions } from '../v2/zakat.js';
+import { currencyOptions, currencyRegions } from '../v2/zakat.js';
 import { importDestinations } from '../v2/import-duty.js';
 import { guides } from '../v2/guides.js';
 import { fieldHelp, liabilities, nisab } from '../v2/field-help.js';
 import { seo, categoryContent, marketplaceSources, topics } from '../v2/seo.js';
 import { featuredGroups, priorityContent } from '../v2/priority-content.js';
-const assetFiles=Object.fromEntries([...['catalog.js','styles.css','client.js','theme.js','zakat.js','zakat-ui.js','metal-prices.js','import-duty.js','form-validation.js'].map(f=>[f,'v2/'+f]),...['engine.js','safepaste.js'].map(f=>[f,'src/'+f])]);
+const assetFiles=Object.fromEntries([...['catalog.js','styles.css','client.js','theme.js','zakat.js','zakat-ui.js','metal-prices.js','import-duty.js','form-validation.js','flag-picker.js','flag-art.js'].map(f=>[f,'v2/'+f]),...['engine.js','safepaste.js'].map(f=>[f,'src/'+f])]);
 const assetContents=Object.fromEntries(await Promise.all(Object.entries(assetFiles).map(async ([name,path])=>[name,await readFile(path,'utf8')])));
 const assetVersion=createHash('sha256').update(JSON.stringify(assetContents)).digest('hex').slice(0,12);
 const assetUrl=name=>'/assets/'+assetVersion+'/'+name;
@@ -72,8 +72,9 @@ const helpText=h=>esc(h.text)+(h.url?' '+a(h.url,h.label):'');
 const fields=t=>t.fields.map((f,j)=>({f,j})).sort((a,b)=>Number(['Choose your currency','Import destination'].includes(b.f.label))-Number(['Choose your currency','Import destination'].includes(a.f.label))).map(({f,j})=>{
  const help=fieldHelp(t,f),id='field-'+j,initial=genericCurrency(t)&&f.type==='number'?(f.label==='Eligible liabilities'?0:''):f.value,wide=!!help||f.type==='select'||f.type==='text';
  const requiredMessage=({'Applicable nisab':'Enter your current Nisab threshold.','Eligible savings':'Enter your eligible savings.','Eligible liabilities':'Enter 0 if you have no deductible liabilities.','Confirmed amount per unit':'Enter the confirmed local amount per unit.'})[f.label];
- const attrs=`name="f${j}" id="${id}" required${requiredMessage?' data-required-message="'+esc(requiredMessage)+'"':''}${help?' aria-describedby="'+id+'-help"':''}`;
- return `<div class="calc-field${wide?' calc-field-wide':''}" data-field="${j}"><label for="${id}">${esc(f.label)}</label>${f.type==='select'?`<select ${attrs}>${Object.entries(f.options).map(([v,l])=>`<option value="${esc(v)}" ${String(f.value)===v?'selected':''}>${esc(l)}</option>`).join('')}</select>`:`<input ${attrs} type="${f.type}" value="${esc(initial)}" ${f.type==='number'?`${f.min!==undefined&&f.min>=0?'inputmode="'+(f.step===1?'numeric':'decimal')+'"':''} step="${f.step??'any'}" ${f.min!==undefined?'min="'+f.min+'"':''} ${f.max!==undefined?'max="'+f.max+'"':''}`:''}>`}${help?`<small class="field-help" id="${id}-help">${helpText(help)}</small>`:''}</div>`;
+ const flagKind=f.label==='Choose your currency'?'currency':f.label==='Import destination'?'destination':'';
+ const attrs=`name="f${j}" id="${id}" required${flagKind?' data-flag-picker="'+flagKind+'"':''}${requiredMessage?' data-required-message="'+esc(requiredMessage)+'"':''}${help?' aria-describedby="'+id+'-help"':''}`;
+ return `<div class="calc-field${wide?' calc-field-wide':''}" data-field="${j}"><label for="${id}">${esc(f.label)}</label>${f.type==='select'?`<select ${attrs}>${Object.entries(f.options).map(([v,l])=>`<option value="${esc(v)}"${flagKind?' data-flag-region="'+esc(flagKind==='currency'?currencyRegions[v]||'WORLD':v)+'"':''} ${String(f.value)===v?'selected':''}>${esc(l)}</option>`).join('')}</select>`:`<input ${attrs} type="${f.type}" value="${esc(initial)}" ${f.type==='number'?`${f.min!==undefined&&f.min>=0?'inputmode="'+(f.step===1?'numeric':'decimal')+'"':''} step="${f.step??'any'}" ${f.min!==undefined?'min="'+f.min+'"':''} ${f.max!==undefined?'max="'+f.max+'"':''}`:''}>`}${help?`<small class="field-help" id="${id}-help">${helpText(help)}</small>`:''}</div>`;
 }).join('');
 const faqBlock=t=>`<h2>Frequently asked questions</h2>${seo[t.slug].faqs.map(q=>`<details><summary>${esc(q.q)}</summary><p>${esc(q.a)}</p></details>`).join('')}`;
 const schema=t=>graph(
@@ -128,7 +129,7 @@ const metalHolding=(metal,weightDefault=false)=>{
 };
 const zakatWorkbench=(metal='')=>`${priceBoard(metal)}<div class="workbench zakat-workbench">
 <form class="panel form zakat-form" id="zakat-form" data-specialist="${metal}" novalidate>
-  <div class="zakat-currency"><label for="zakat-currency">Choose your currency</label><select id="zakat-currency" name="currency" aria-describedby="currency-help">${Object.entries(currencyOptions).map(([code,label])=>`<option value="${code}">${esc(label)}</option>`).join('')}</select><p id="currency-help" role="status">All amounts must use your chosen currency. Market prices convert automatically when a recent rate is available; your entered amounts do not. For currencies with differing official and local rates, use a reliable local price.</p></div>
+  <div class="zakat-currency"><label for="zakat-currency">Choose your currency</label><select id="zakat-currency" name="currency" data-flag-picker="currency" aria-describedby="currency-help">${Object.entries(currencyOptions).map(([code,label])=>`<option value="${code}" data-flag-region="${esc(currencyRegions[code]||'WORLD')}">${esc(label)}</option>`).join('')}</select><p id="currency-help" role="status">All amounts must use your chosen currency. Market prices convert automatically when a recent rate is available; your entered amounts do not. For currencies with differing official and local rates, use a reliable local price.</p></div>
   <fieldset class="zakat-section"><legend><span class="zakat-step">1</span> ${metal?'Your '+metal+' holdings':'What do you own?'}</legend><p>${metal?'Enter a total value or estimate it using weight and purity.':'Enter the current value of eligible assets. Leave anything you do not own blank.'}</p>
     ${metal?metalHolding(metal,true):`${zakatAmount('cash','Cash and savings','Money in your accounts and cash on hand.')}
     <div class="metal-holdings">${metalHolding('gold')}${metalHolding('silver')}</div>

@@ -118,3 +118,23 @@ footer{border-top:1px solid var(--line);background:var(--surface);margin-top:60p
 #copy-result:disabled{opacity:.55;cursor:not-allowed}
 @media(min-width:1050px){.field-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.calculator-form .fields{gap:15px}.calculator-form .calc-field input,.calculator-form .calc-field select{font-size:16px}.field-help{font-size:.82rem}}
+
+/* Graphical, searchable country/currency selectors. Native select remains the
+   fallback and owns the actual form value. No reliance on the OS emoji font. */
+.flag-picker{position:relative;min-width:0;width:100%}
+.flag-trigger{width:100%;min-height:48px;display:flex;align-items:center;gap:10px;text-align:left;padding:8px 13px;background:var(--surface2);border:1px solid var(--line);color:var(--ink);border-radius:11px;font-size:inherit;cursor:pointer}
+.flag-trigger:hover,.flag-trigger[aria-expanded=true]{border-color:var(--focus)}
+.country-flag{display:inline-block;flex:none;background-image:var(--flag-atlas);background-size:var(--flag-atlas-size);background-repeat:no-repeat;vertical-align:middle}
+.flag-picker-label{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.35}
+.flag-chevron{width:9px;height:9px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 3px 5px 4px;flex:none}
+.flag-trigger[aria-expanded=true] .flag-chevron{transform:rotate(225deg);margin-top:5px;margin-bottom:0}
+.flag-menu{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:30;padding:8px;background:var(--surface);border:1px solid var(--line);box-shadow:0 12px 35px #0003;border-radius:13px;min-width:0}
+.flag-menu .flag-search{display:block;width:100%;margin:0 0 7px!important;min-height:42px;padding:9px 12px!important;border:1px solid var(--line);border-radius:8px;background:var(--surface2);color:var(--ink);font-size:16px}
+.flag-options{max-height:min(260px,40vh);overflow:auto;overscroll-behavior:contain;display:grid;gap:2px}
+.flag-option{display:flex;align-items:center;gap:8px;text-align:left;width:100%;min-height:44px;border:0;background:transparent;color:var(--ink);border-radius:8px;padding:6px 8px;font-size:.9rem;cursor:pointer}
+.flag-option:hover,.flag-option:focus-visible{background:var(--surface2);outline-offset:-2px}
+.flag-option[aria-pressed=true]{background:var(--surface2);font-weight:700;color:var(--accent)}
+.flag-option-check{flex:none;min-width:16px;color:var(--accent)}
+.flag-empty{color:var(--muted);padding:8px;font-size:.86rem}
+.zakat-currency .flag-picker{margin-top:6px}
+@media(max-width:480px){.flag-trigger{font-size:16px}.flag-option{font-size:.92rem}}

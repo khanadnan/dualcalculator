@@ -69,7 +69,7 @@ test('generated static catalogue, canonical URLs, assets, links and sitemap',()=
  assert.ok(readFileSync('dist/assets/'+version+'/zakat-ui.js','utf8').includes('./metal-prices.js'));
 
  assert.ok(zakat.includes('id="zakat-currency"'));
- assert.ok(zakat.includes('<option value="PKR">'));
+ assert.ok(zakat.includes('<option value="PKR" data-flag-region="PK">'));
  assert.ok(zakat.includes('<option value="gold"'));
  assert.ok(zakat.includes('name="nisabInput" required'));
  assert.ok(!zakat.includes('value="5000"'));
@@ -272,4 +272,22 @@ test('every calculator form suppresses native popups and retains accessible labe
  const version=savings.match(/src="\/assets\/([a-f0-9]{12})\/client\.js"/)[1];
  assert.ok(existsSync('dist/assets/'+version+'/form-validation.js'));
  assert.ok(readFileSync('dist/assets/'+version+'/client.js','utf8').includes("import('./form-validation.js')"));
+});
+
+test('graphical flag pickers are connected to all eight monetary Islamic tools and import duty',()=>{
+ for(const slug of ['zakat-calculator','gold-zakat-calculator','silver-zakat-calculator','zakat-on-savings-calculator','business-zakat-calculator','zakat-al-fitr-calculator','fidya-calculator','kaffarah-calculator']){
+  const html=readFileSync('dist/'+slug+'.html','utf8');
+  const select=html.match(/<select[^>]*data-flag-picker="currency"[^>]*>([\s\S]*?)<\/select>/);
+  assert.ok(select,slug);
+  assert.equal((select[1].match(/data-flag-region=/g)||[]).length,156,slug);
+  assert.match(select[1],/value="PKR" data-flag-region="PK"/,slug);
+  assert.match(select[1],/value="USD" data-flag-region="US"/,slug);
+ }
+ const html=readFileSync('dist/import-duty-calculator.html','utf8');
+ const select=html.match(/<select[^>]*data-flag-picker="destination"[^>]*>([\s\S]*?)<\/select>/);
+ assert.ok(select);assert.equal((select[1].match(/data-flag-region=/g)||[]).length,12);
+ const version=html.match(/src="\/assets\/([a-f0-9]{12})\/client\.js"/)[1];
+ assert.ok(readFileSync('dist/assets/'+version+'/client.js','utf8').includes('flag-picker.js'));
+ assert.ok(existsSync('dist/assets/'+version+'/flag-art.js'));
+ assert.ok(existsSync('dist/flag-art-license.txt'));
 });
