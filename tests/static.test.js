@@ -176,3 +176,56 @@ test('AdSense ownership verification is available without loading advertising sc
  }
  assert.equal(readFileSync('dist/ads.txt','utf8'),'google.com, pub-5293493755134161, DIRECT, f08c47fec0942fa0\n');
 });
+
+test('priority guides provide accessible worked examples and valid contextual links',async()=>{
+ const {featuredGroups,priorityContent}=await import('../v2/priority-content.js');
+ const home=readFileSync('dist/index.html','utf8');
+ assert.ok(home.includes('id="popular-topics"'));
+ const featured=home.split('id="popular-topics"')[1].split('</section>')[0];
+ for(const group of featuredGroups){
+  assert.ok(featured.includes(group.title));
+  for(const [slug] of group.links)assert.ok(featured.includes('href="/'+slug+'"'),slug);
+ }
+ for(const [slug,guide] of Object.entries(priorityContent)){
+  const html=readFileSync('dist/'+slug+'.html','utf8');
+  const block=html.match(/<section class="priority-guide"[^>]*>(.*?)<\/section>/s)?.[1];
+  assert.ok(block,slug);
+  assert.ok(block.includes('<h2 id="priority-title">'));
+  for(const [target] of guide.links)assert.ok(block.includes('href="/'+target+'"'),slug+' '+target);
+  if(guide.columns){
+   assert.ok(block.includes('<table class="guide-table">'));
+   assert.equal((block.match(/<th scope="col">/g)||[]).length,guide.columns.length);
+   assert.equal((block.match(/<th scope="row">/g)||[]).length,guide.rows.length);
+  }
+  for(const [url] of guide.sources??[])assert.ok(block.includes('href="'+url+'"'),slug);
+ }
+ const {calculate,money}=await import('../v2/catalog.js');
+ const salary=tools.find(t=>t.slug==='uk-salary-calculator');
+ for(const [gross,annual,monthly] of priorityContent['uk-salary-calculator'].rows){
+  const result=calculate(salary,[Number(gross.replace(/[^0-9]/g,'')),'rUK','none','no']);
+  assert.equal(money(result[0].value),annual);
+  assert.equal(money(result[1].value),monthly);
+ }
+ const percentage=tools.find(t=>t.slug==='percentage-calculator');
+ for(const [a,b,mode,expected] of [[15,240,'of',36],[18,60,'share',30],[36,15,'whole',240],[2.5,480,'of',12]])
+  assert.equal(calculate(percentage,[a,b,mode])[0].value,expected);
+});
+
+test('all sitemap pages are discoverable within two crawlable links from homepage',()=>{
+ const sitemap=readFileSync('dist/sitemap.xml','utf8');
+ const paths=[...sitemap.matchAll(/<loc>https:\/\/duocalc\.com(.*?)<\/loc>/g)].map(m=>m[1]);
+ const known=new Set(paths), reached=new Set(['/']);let frontier=['/'];
+ for(let depth=0;depth<2;depth++){
+  const next=[];
+  for(const path of frontier){
+   const html=readFileSync(path==='/'?'dist/index.html':'dist'+path+'.html','utf8');
+   for(const m of html.matchAll(/<a\s[^>]*href="(\/[^"#?]*)"/g)){
+    const target=m[1];
+    if(known.has(target)&&!reached.has(target)){reached.add(target);next.push(target)}
+   }
+  }
+  frontier=next;
+ }
+ assert.deepEqual(paths.filter(path=>!reached.has(path)),[]);
+ assert.equal(reached.size,142);
+});

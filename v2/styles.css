@@ -74,3 +74,22 @@ footer{border-top:1px solid var(--line);background:var(--surface);margin-top:60p
 .usage-guide li{padding-left:.2rem}
 .usage-guide li::marker{font-weight:700;color:var(--accent)}
 @media(max-width:480px){.usage-guide{padding:13px 15px}.usage-guide ol{font-size:.84rem}}
+
+/* Contextual calculator navigation and accessible worked-example tables. */
+.topic-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.topic-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;min-width:0}
+.topic-card h3{font-size:1.08rem;margin-bottom:8px}
+.topic-card p{font-size:.92rem;line-height:1.5}
+.context-links{list-style:disc;padding-left:1.25rem;margin:10px 0 0}
+.context-links li{padding-block:5px}
+.context-links a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.priority-guide{margin:32px 0}
+.priority-guide h3{margin:22px 0 8px;font-size:1.1rem}
+.guide-table-wrap{overflow-x:auto;max-width:100%;border:1px solid var(--line);border-radius:12px}
+.guide-table{border-collapse:collapse;width:100%;text-align:left;font-size:.9rem}
+.guide-table th,.guide-table td{padding:12px;vertical-align:top;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.guide-table thead{background:var(--surface2)}
+.guide-table tbody tr:last-child>*{border-bottom:0}
+.guide-table th[scope=row]{font-weight:600}
+@media(max-width:900px){.topic-grid{grid-template-columns:1fr}}
+@media(max-width:620px){.guide-table th,.guide-table td{padding:8px;font-size:.82rem}}
