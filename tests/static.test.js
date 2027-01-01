@@ -244,3 +244,32 @@ test('international Islamic and import pages expose destination selectors, flags
  assert.ok(html.includes('illustrative example only'));
  assert.ok(html.includes('12 Countries'));
 });
+
+test('every calculator form suppresses native popups and retains accessible labels and targeted help',()=>{
+ let forms=0;
+ for(const tool of tools){
+  const html=readFileSync('dist/'+tool.slug+'.html','utf8');
+  const form=html.match(/<form[^>]+id="(?:tool-form|zakat-form)"[^>]*>/);
+  assert.ok(form,tool.slug);assert.match(form[0],/\bnovalidate\b/,tool.slug);forms++;
+  if(form[0].includes('tool-form')){
+   for(let j=0;j<tool.fields.length;j++){
+    assert.ok(html.includes('for="field-'+j+'"'),tool.slug);
+    assert.ok(html.includes('id="field-'+j+'"'),tool.slug);
+   }
+   assert.ok(html.includes('id="error" class="form-feedback" role="alert"'),tool.slug);
+  }
+ }
+ assert.equal(forms,124);
+ const savings=readFileSync('dist/zakat-on-savings-calculator.html','utf8');
+ assert.match(savings,/id="field-2"[^>]*data-required-message="Enter your current Nisab threshold\."[^>]*value=""/);
+ assert.match(savings,/id="field-2-help"/);
+ assert.match(savings,/https:\/\/nzf\.org\.uk\/knowledge\/payment-of-zakat-deductible-liabilities\//);
+ assert.match(savings,/https:\/\/nzf\.org\.uk\/knowledge\/todays-nisab-rates\//);
+ assert.match(savings,/id="copy-result"[^>]*disabled/);
+ const specialist=readFileSync('dist/zakat-calculator.html','utf8');
+ assert.match(specialist,/id="help-debts"/);
+ assert.match(specialist,/id="zakat-error" class="form-feedback" role="alert"/);
+ const version=savings.match(/src="\/assets\/([a-f0-9]{12})\/client\.js"/)[1];
+ assert.ok(existsSync('dist/assets/'+version+'/form-validation.js'));
+ assert.ok(readFileSync('dist/assets/'+version+'/client.js','utf8').includes("import('./form-validation.js')"));
+});
