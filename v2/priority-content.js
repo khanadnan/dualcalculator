@@ -5,7 +5,7 @@ export const featuredGroups = [
   ['percentage-calculator','Percentage calculator'],['percentage-increase-calculator','Percentage increase'],['percentage-decrease-calculator','Percentage decrease'],['reverse-percentage-calculator','Reverse percentage'],['discount-calculator','Discount calculator']
  ]},
  {title:'Zakat and Ramadan planning',intro:'Estimate eligible wealth and Zakat, check metal values in grams or tola, and plan separate Fitr or Fidya payments using confirmed amounts.',links:[
-  ['zakat-calculator','Zakat calculator'],['gold-zakat-calculator','Gold Zakat calculator'],['silver-zakat-calculator','Silver Zakat calculator'],['zakat-on-savings-calculator','Zakat on savings'],['zakat-al-fitr-calculator','Zakat al-Fitr calculator'],['fidya-calculator','Fidya calculator']
+  ['zakat-calculator','Zakat calculator'],['gold-zakat-calculator','Gold Zakat calculator'],['silver-zakat-calculator','Silver Zakat calculator'],['zakat-on-savings-calculator','Zakat on savings'],['zakat-al-fitr-calculator','Zakat al-Fitr calculator'],['fidya-calculator','Fidya calculator'],['islamic-calendar','Islamic calendar and Ramadan dates']
  ]},
  {title:'UK pay, tax and household finances',intro:'Compare annual and monthly take-home pay for 2026/27, understand deductions and estimate repayments.',links:[
   ['uk-salary-calculator','UK salary calculator 2026/27'],['income-tax-calculator','Income Tax calculator'],['national-insurance-calculator','National Insurance calculator'],['student-loan-calculator','Student loan calculator'],['mortgage-calculator','Mortgage calculator'],['stamp-duty-calculator','Stamp duty calculator']

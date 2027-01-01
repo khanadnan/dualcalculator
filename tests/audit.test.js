@@ -135,7 +135,7 @@ const cases={
 };
 test('complete guide and independent test coverage for each calculator',()=>{
  assert.deepEqual(Object.keys(cases).sort(),tools.map(t=>t.slug).sort());
- assert.deepEqual(Object.keys(guides).sort(),[...tools.map(t=>t.slug),'calculator','scientific-calculator'].sort());
+ assert.deepEqual(Object.keys(guides).sort(),[...tools.map(t=>t.slug),'calculator','scientific-calculator','islamic-calendar'].sort());
  for(const [slug,steps] of Object.entries(guides)){assert.ok(steps.length>=2&&steps.length<=4,slug);assert.ok(steps.every(s=>s.length<=180),slug)}
 });
 for(const [slug,[inputs,expected]] of Object.entries(cases))test('independent outcome: '+slug,()=>check(slug,inputs,expected));
