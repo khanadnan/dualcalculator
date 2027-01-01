@@ -7,7 +7,7 @@ import { seo, categoryContent, marketplaceSources, topics } from '../v2/seo.js';
 test('generated static catalogue, canonical URLs, assets, links and sitemap',()=>{
  execFileSync(process.execPath,['scripts/build.js']);
  const files=readdirSync('dist',{recursive:true}).filter(x=>x.endsWith('.html'));
- assert.equal(files.length,143);
+ assert.equal(files.length,144);
  const sitemap=readFileSync('dist/sitemap.xml','utf8');
  const urls=Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1]);
  assert.equal(urls.length,new Set(urls).size);
@@ -30,7 +30,7 @@ test('generated static catalogue, canonical URLs, assets, links and sitemap',()=
   }
   for(const match of html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g))JSON.parse(match[1]);
  }
- for(const slug of [...tools.map(t=>t.slug),'calculator','scientific-calculator']){
+ for(const slug of [...tools.map(t=>t.slug),'calculator','scientific-calculator','islamic-calendar']){
    const html=readFileSync('dist/'+slug+'.html','utf8');
    const guide=html.match(/<section class="usage-guide"[^>]*>(.*?)<\/section>/s);
    assert.ok(guide,slug+' missing guide');
@@ -80,18 +80,18 @@ test('generated static catalogue, canonical URLs, assets, links and sitemap',()=
 });
 
 
-test('all 126 calculator routes have unique, readable SEO content and valid discovery metadata',()=>{
+test('all 127 calculator routes have unique, readable SEO content and valid discovery metadata',()=>{
  const base='https://duocalc.com';
- const all=[{slug:'calculator',category:'Math'},{slug:'scientific-calculator',category:'Math'},...tools];
+ const all=[{slug:'calculator',category:'Math'},{slug:'scientific-calculator',category:'Math'},{slug:'islamic-calendar',category:'Islamic'},...tools];
  const sitemap=readFileSync('dist/sitemap.xml','utf8');
  const urls=Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g),m=>m[1]);
  const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const categoryPath=c=>'/category/'+c.toLowerCase().replace(/ & /g,'-').replaceAll(' ','-');
  const metadata=new Set(), questions=new Set(), answers=new Set();
  const parseGraph=html=>JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])['@graph'];
- assert.equal(all.length,126);
+ assert.equal(all.length,127);
  assert.deepEqual(Object.keys(seo).sort(),all.map(t=>t.slug).sort());
- assert.equal(urls.length,142);
+ assert.equal(urls.length,143);
  assert.ok(!urls.includes(base+'/404'));
  assert.ok(readFileSync('dist/404.html','utf8').includes('content="noindex, follow"'));
  assert.ok(readFileSync('dist/_headers','utf8').includes('X-Robots-Tag: noindex'));
@@ -138,9 +138,9 @@ test('all 126 calculator routes have unique, readable SEO content and valid disc
   assert.deepEqual(list.itemListElement.map(x=>x.url),all.filter(x=>x.category===category).map(x=>base+'/'+x.slug),category);
  }
  const directory=parseGraph(readFileSync('dist/calculators.html','utf8')).find(n=>n['@type']==='ItemList');
- assert.equal(directory.numberOfItems,126);
- assert.equal(questions.size,135);
- assert.equal(answers.size,135);
+ assert.equal(directory.numberOfItems,127);
+ assert.equal(questions.size,136);
+ assert.equal(answers.size,136);
 });
 
 test('public build contains no personal repository, contact identifiers, local paths or footer sitemap links',()=>{
@@ -161,13 +161,13 @@ test('public build contains no personal repository, contact identifiers, local p
  assert.ok(!contact.includes('GitHub'));
  assert.ok(!contact.includes('<form'));
  assert.ok(readFileSync('dist/robots.txt','utf8').includes('Sitemap: https://duocalc.com/sitemap.xml'));
- assert.equal((readFileSync('dist/sitemap.xml','utf8').match(/<loc>/g)||[]).length,142);
+ assert.equal((readFileSync('dist/sitemap.xml','utf8').match(/<loc>/g)||[]).length,143);
 });
 
 test('AdSense ownership verification is available without loading advertising scripts',()=>{
  const files=readdirSync('dist',{recursive:true}).filter(f=>f.endsWith('.html'));
  const meta='<meta name="google-adsense-account" content="ca-pub-5293493755134161">';
- assert.equal(files.length,143);
+ assert.equal(files.length,144);
  for(const file of files){
   const html=readFileSync('dist/'+file,'utf8');
   const head=html.split('</head>')[0];
@@ -227,7 +227,7 @@ test('all sitemap pages are discoverable within two crawlable links from homepag
   frontier=next;
  }
  assert.deepEqual(paths.filter(path=>!reached.has(path)),[]);
- assert.equal(reached.size,142);
+ assert.equal(reached.size,143);
 });
 
 test('international Islamic and import pages expose destination selectors, flags, sources and local currency instructions',()=>{
@@ -293,7 +293,7 @@ test('graphical flag pickers are connected to all eight monetary Islamic tools a
 });
 
 test('colourful design applies category and tool icons to every calculator and catalogue card',()=>{
- const all=[{slug:'calculator',category:'Math'},{slug:'scientific-calculator',category:'Math'},...tools];
+ const all=[{slug:'calculator',category:'Math'},{slug:'scientific-calculator',category:'Math'},{slug:'islamic-calendar',category:'Islamic'},...tools];
  const cat=c=>c.toLowerCase().replace(/ & /g,'-').replaceAll(' ','-');
  for(const t of all){
   const html=readFileSync('dist/'+t.slug+'.html','utf8');
@@ -309,7 +309,7 @@ test('colourful design applies category and tool icons to every calculator and c
   }
  }
  const directory=readFileSync('dist/calculators.html','utf8');
- assert.equal((directory.match(/class="tool-card" data-category=/g)||[]).length,126);
+ assert.equal((directory.match(/class="tool-card" data-category=/g)||[]).length,127);
  const version=directory.match(/src="\/assets\/([a-f0-9]{12})\/client\.js"/)[1];
  const css=readFileSync('dist/assets/'+version+'/styles.css','utf8');
  assert.match(css,/@media\(forced-colors:active\)/);
@@ -336,4 +336,17 @@ test('colourful design applies category and tool icons to every calculator and c
   assert.ok(contrast('#4c5d76',token(light,'category-halo'))>=4.5,slug+' card text light');
   assert.ok(contrast('#b6c5de',token(dark,'category-halo'))>=4.5,slug+' card text dark');
  }
+});
+
+test('Islamic calendar is linked, indexable, prerendered and uses the local civil calendar module',()=>{
+ const html=readFileSync('dist/islamic-calendar.html','utf8');
+ for(const id of ['calendar-month','calendar-year','calendar-prev','calendar-next','calendar-today','calendar-body','calendar-upcoming'])assert.ok(html.includes('id="'+id+'"'),id);
+ assert.match(html,/<table class="hijri-calendar-table"/);
+ assert.match(html,/Moon-sighting reminder/);
+ assert.match(html,/Unicode CLDR/);
+ assert.ok(readFileSync('dist/category/islamic.html','utf8').includes('href="/islamic-calendar"'));
+ assert.ok(readFileSync('dist/hijri-date-converter.html','utf8').includes('href="/islamic-calendar"'));
+ const version=html.match(/src="\/assets\/([a-f0-9]{12})\/client\.js"/)[1];
+ for(const file of ['islamic-calendar.js','islamic-calendar-ui.js'])assert.ok(existsSync('dist/assets/'+version+'/'+file));
+ assert.ok(readFileSync('dist/assets/'+version+'/client.js','utf8').includes("import('./islamic-calendar-ui.js')"));
 });

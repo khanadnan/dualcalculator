@@ -34,6 +34,7 @@ export const categoryIcon = {
 };
 export function toolIcon(t){
  const s=t.slug;
+ if(s==='islamic-calendar')return 'calendar';
  if(/percentage|vat-calculator|interest-calculator|profit-margin|markup|conversion-rate/.test(s))return 'percent';
  if(/gold-zakat|silver-zakat/.test(s))return 'gem';
  if(/salary|income-tax|national-insurance|overtime|freelance/.test(s))return 'salary';

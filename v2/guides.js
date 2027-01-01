@@ -65,6 +65,7 @@ export const guides={
  'week-number-calculator':guide('Choose the date for which you want the ISO week number.'),
  'birthday-calculator':guide('Choose your birthday and the date to count from.'),
  'time-zone-converter':guide('Choose the UTC date and enter its hour (0–23) and minute.','Choose the destination time zone.'),
+ 'islamic-calendar':['Select a Hijri month and year, or use the previous and next buttons.','Read the Hijri day above its Gregorian date; occasions are marked in the calendar.','Choose Today to return to the current local date. Confirm religious dates with your local mosque.'],
  'hijri-date-converter':guide('Choose a Gregorian calendar date.','The result is a calculated Hijri date; local moon sightings may differ.'),
  'pregnancy-due-date-calculator':guide('Enter the first day of your last period.','Enter your usual cycle length in days; the result is an estimate.'),
  'pregnancy-week-calculator':guide('Enter the first day of your last period.','Choose the date for your gestational-age estimate.'),

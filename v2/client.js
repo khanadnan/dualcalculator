@@ -4,6 +4,8 @@ function updateTheme(){theme.setAttribute('aria-label',document.documentElement.
 updateTheme();theme.addEventListener('click',()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('dualcalc-theme',t)}catch{}updateTheme()});
 const filter=$('#filter');
 if(filter){filter.value=new URLSearchParams(location.search).get('q')||'';const apply=()=>{let count=0;const q=filter.value.trim().toLowerCase().split(/\s+/);document.querySelectorAll('[data-tool]').forEach(e=>{const show=q.every(w=>e.dataset.search.toLowerCase().includes(w));e.hidden=!show;if(show)count++});document.querySelectorAll('.directory-group').forEach(e=>e.hidden=!e.querySelector('[data-tool]:not([hidden])'));$('#filter-status').textContent=count+' calculators found'};filter.addEventListener('input',apply);apply()}
+const islamicCalendar=$('#islamic-calendar');
+if(islamicCalendar){const {initIslamicCalendar}=await import('./islamic-calendar-ui.js');initIslamicCalendar(islamicCalendar)}
 const zakatForm=$('#zakat-form');
 if(zakatForm){const {initZakat}=await import('./zakat-ui.js');initZakat(zakatForm)}
 const form=$('#tool-form');
